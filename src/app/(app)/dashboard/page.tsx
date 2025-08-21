@@ -1,5 +1,10 @@
 "use client"
 
+import { useLiveQuery } from "dexie-react-hooks";
+import { useAppStore } from "@/store/app";
+import { db } from "@/lib/db";
+import { useMemo } from "react";
+import { format, startOfDay, subDays } from 'date-fns';
 import {
   Card,
   CardContent,
@@ -9,77 +14,124 @@ import {
 } from "@/components/ui/card"
 import {
   DollarSign,
-  Users,
+  Package,
   CreditCard,
-  Activity,
+  ShoppingBag,
 } from "lucide-react"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { formatCurrency } from "@/lib/utils";
 
-
-const data = [
-  { name: 'Jan', sales: 4000 },
-  { name: 'Feb', sales: 3000 },
-  { name: 'Mar', sales: 5000 },
-  { name: 'Apr', sales: 4500 },
-  { name: 'May', sales: 6000 },
-  { name: 'Jun', sales: 5500 },
-];
 
 export default function DashboardPage() {
+  const { currentShopId } = useAppStore();
+  
+  const todayStart = startOfDay(new Date());
+  const thirtyDaysAgo = startOfDay(subDays(new Date(), 30));
+
+  const bills = useLiveQuery(() => {
+    if (!currentShopId) return [];
+    return db.bills
+      .where('shopId').equals(currentShopId)
+      .and(b => new Date(b.dateISO) >= thirtyDaysAgo)
+      .toArray();
+  }, [currentShopId], []);
+
+  const lowStockProductsCount = useLiveQuery(async () => {
+    if(!currentShopId) return 0;
+    const settings = await db.settings.get('app');
+    const threshold = settings?.lowStockThreshold ?? 10;
+    return db.products
+        .where('shopId').equals(currentShopId)
+        .and(p => p.quantity < threshold)
+        .count();
+  }, [currentShopId], 0);
+
+
+  const kpis = useMemo(() => {
+    if (!bills || bills.length === 0) return { totalSales: 0, billsToday: 0, avgBillValue: 0 };
+    
+    const todayBills = bills.filter(b => new Date(b.dateISO) >= todayStart);
+    const totalSales = bills.reduce((sum, bill) => sum + bill.total, 0);
+    const avgBillValue = bills.length > 0 ? totalSales / bills.length : 0;
+    
+    return {
+      totalSales,
+      billsToday: todayBills.length,
+      avgBillValue,
+    }
+  }, [bills, todayStart]);
+
+  const dailySalesData = useMemo(() => {
+     if (!bills) return [];
+      const salesByDay: {[key: string]: number} = {};
+      for (let i = 29; i >= 0; i--) {
+        const date = format(subDays(new Date(), i), 'MMM d');
+        salesByDay[date] = 0;
+      }
+      bills.forEach(bill => {
+          const day = format(new Date(bill.dateISO), 'MMM d');
+          if (salesByDay[day] !== undefined) {
+            salesByDay[day] += bill.total;
+          }
+      });
+      return Object.keys(salesByDay).map(day => ({ name: day, sales: salesByDay[day] }));
+  }, [bills]);
+
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Total Revenue
+              Total Sales (Last 30d)
             </CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$45,231.89</div>
+            <div className="text-2xl font-bold">{formatCurrency(kpis.totalSales)}</div>
             <p className="text-xs text-muted-foreground">
-              +20.1% from last month
+              Based on {bills?.length ?? 0} bills
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              New Customers
+              Avg. Bill Value
             </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+2350</div>
-            <p className="text-xs text-muted-foreground">
-              +180.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Sales</CardTitle>
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+12,234</div>
+            <div className="text-2xl font-bold">{formatCurrency(kpis.avgBillValue)}</div>
+             <p className="text-xs text-muted-foreground">
+              From the last 30 days
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Sales Today</CardTitle>
+            <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">+{kpis.billsToday}</div>
             <p className="text-xs text-muted-foreground">
-              +19% from last month
+              Total bills generated today
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Active Now
+              Low Stock Items
             </CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
+            <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+573</div>
+            <div className="text-2xl font-bold">{lowStockProductsCount}</div>
             <p className="text-xs text-muted-foreground">
-              +201 since last hour
+              Items below your threshold
             </p>
           </CardContent>
         </Card>
@@ -87,24 +139,25 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Sales Overview</CardTitle>
-          <CardDescription>A summary of your sales over the last 6 months.</CardDescription>
+          <CardDescription>A summary of your sales over the last 30 days.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data}>
+              <LineChart data={dailySalesData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
-                <YAxis />
+                <YAxis tickFormatter={(value) => formatCurrency(value as number, "USD", true)} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'hsl(var(--background))',
                     borderColor: 'hsl(var(--border))'
                   }}
+                  formatter={(value) => formatCurrency(value as number)}
                 />
                 <Legend />
-                <Bar dataKey="sales" fill="hsl(var(--primary))" />
-              </BarChart>
+                <Line dataKey="sales" fill="hsl(var(--primary))" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
+              </LineChart>
             </ResponsiveContainer>
           </div>
         </CardContent>
