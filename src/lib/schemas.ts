@@ -11,7 +11,7 @@ export type Shop = z.infer<typeof ShopSchema>;
 
 export const ProductSchema = z.object({
   id: z.string().optional(),
-  shopId: z.string(),
+  shopId: z.string().optional(),
   name: z.string().min(1, "Product name is required"),
   price: z.number().min(0, "Price must be a positive number"),
   quantity: z.number().int("Quantity must be an integer"),
