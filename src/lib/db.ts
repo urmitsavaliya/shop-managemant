@@ -44,9 +44,9 @@ db.on('populate', async () => {
     });
 
     await db.products.bulkAdd([
-        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 49.99, quantity: 120, category: 'Accessories', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 24.99, quantity: 250, category: 'Apparel', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 199.99, quantity: 5, category: 'Accessories', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 79.99, quantity: 80, category: 'Bags', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 49.99, quantity: 120, category: 'Accessories', sku: 'LW001', barcode: '123456789012', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 24.99, quantity: 250, category: 'Apparel', sku: 'CT002', barcode: '123456789013', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 199.99, quantity: 5, category: 'Accessories', sku: 'SSW003', barcode: '123456789014', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 79.99, quantity: 80, category: 'Bags', sku: 'CB004', barcode: '123456789015', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
     ]);
 });

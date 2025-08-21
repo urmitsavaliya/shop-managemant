@@ -1,5 +1,9 @@
 "use client"
 
+import { useMemo, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/lib/db";
+import { useAppStore } from "@/store/app";
 import {
   Card,
   CardContent,
@@ -7,48 +11,143 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { BarChart, PieChart, TrendingUp } from "lucide-react"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Pie, Cell } from 'recharts';
+import { BarChart, PieChart as PieIcon, TrendingUp, ShoppingBag, DollarSign, Package } from "lucide-react"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { format, startOfDay, endOfDay, subDays } from 'date-fns';
+import { formatCurrency } from "@/lib/utils";
 
-const salesData = [
-  { name: 'Jan', revenue: 4000 },
-  { name: 'Feb', revenue: 3000 },
-  { name: 'Mar', revenue: 5000 },
-  { name: 'Apr', revenue: 4500 },
-  { name: 'May', revenue: 6000 },
-  { name: 'Jun', revenue: 5500 },
-  { name: 'Jul', revenue: 7000 },
-];
-
-const categoryData = [
-  { name: 'Electronics', value: 400 },
-  { name: 'Apparel', value: 300 },
-  { name: 'Groceries', value: 300 },
-  { name: 'Furniture', value: 200 },
-];
-
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
+const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 
 export default function ReportsPage() {
+  const { currentShopId } = useAppStore();
+  
+  const todayStart = startOfDay(new Date());
+  const thirtyDaysAgo = startOfDay(subDays(new Date(), 30));
+
+  const bills = useLiveQuery(() => {
+    if (!currentShopId) return [];
+    return db.bills
+      .where('shopId').equals(currentShopId)
+      .and(b => new Date(b.dateISO) >= thirtyDaysAgo)
+      .toArray();
+  }, [currentShopId], []);
+
+  const billItems = useLiveQuery(() => {
+    if (!bills || bills.length === 0) return [];
+    const billIds = bills.map(b => b.id!);
+    return db.billItems.where('billId').anyOf(billIds).toArray();
+  }, [bills], []);
+
+  const lowStockProducts = useLiveQuery(async () => {
+    if(!currentShopId) return 0;
+    const settings = await db.settings.get('app');
+    const threshold = settings?.lowStockThreshold ?? 10;
+    return db.products
+        .where('shopId').equals(currentShopId)
+        .and(p => p.quantity < threshold)
+        .count();
+  }, [currentShopId], 0);
+
+  const kpis = useMemo(() => {
+    if (!bills || bills.length === 0) return { totalSales: 0, billsToday: 0, avgBillValue: 0 };
+    
+    const todayBills = bills.filter(b => new Date(b.dateISO) >= todayStart);
+    const totalSales = bills.reduce((sum, bill) => sum + bill.total, 0);
+    const avgBillValue = bills.length > 0 ? totalSales / bills.length : 0;
+    
+    return {
+      totalSales,
+      billsToday: todayBills.length,
+      avgBillValue,
+    }
+  }, [bills, todayStart]);
+
+  const dailySalesData = useMemo(() => {
+     if (!bills) return [];
+      const salesByDay: {[key: string]: number} = {};
+      for (let i = 29; i >= 0; i--) {
+        const date = format(subDays(new Date(), i), 'MMM d');
+        salesByDay[date] = 0;
+      }
+      bills.forEach(bill => {
+          const day = format(new Date(bill.dateISO), 'MMM d');
+          if (salesByDay[day] !== undefined) {
+            salesByDay[day] += bill.total;
+          }
+      });
+      return Object.keys(salesByDay).map(day => ({ name: day, revenue: salesByDay[day] }));
+  }, [bills]);
+
+  const productSalesData = useMemo(() => {
+    if(!billItems) return [];
+    const salesByProduct: {[key: string]: { name: string, value: number}} = {};
+    billItems.forEach(item => {
+      if(!salesByProduct[item.productId]) {
+        salesByProduct[item.productId] = { name: item.name, value: 0 };
+      }
+      salesByProduct[item.productId].value += item.lineTotal;
+    });
+    return Object.values(salesByProduct).sort((a,b) => b.value - a.value).slice(0, 5);
+  }, [billItems]);
+
+
   return (
     <div className="grid gap-6">
-      <div className="flex items-center justify-between">
+       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Reports</h1>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Sales (Last 30d)</CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{formatCurrency(kpis.totalSales)}</div>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Bills Today</CardTitle>
+                <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{kpis.billsToday}</div>
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Avg. Bill Value</CardTitle>
+                <Receipt className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{formatCurrency(kpis.avgBillValue)}</div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Low Stock Items</CardTitle>
+                <Package className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{lowStockProducts}</div>
+            </CardContent>
+        </Card>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><TrendingUp className="h-5 w-5" /> Revenue Over Time</CardTitle>
-            <CardDescription>Track your revenue performance month over month.</CardDescription>
+            <CardDescription>Track your revenue performance over the last 30 days.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={salesData}>
+                <LineChart data={dailySalesData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
+                  <YAxis tickFormatter={(value) => formatCurrency(value as number, "USD", true)} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number)}/>
                   <Legend />
                   <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
                 </LineChart>
@@ -58,19 +157,19 @@ export default function ReportsPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><PieChart className="h-5 w-5" /> Sales by Category</CardTitle>
-            <CardDescription>See which product categories are your top performers.</CardDescription>
+            <CardTitle className="flex items-center gap-2"><PieIcon className="h-5 w-5" /> Top 5 Products by Sales</CardTitle>
+            <CardDescription>See which products are your top performers.</CardDescription>
           </CardHeader>
           <CardContent>
              <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={categoryData} cx="50%" cy="50%" labelLine={false} outerRadius={100} fill="#8884d8" dataKey="value">
-                    {categoryData.map((entry, index) => (
+                  <Pie data={productSalesData} cx="50%" cy="50%" labelLine={false} outerRadius={100} fill="#8884d8" dataKey="value" nameKey="name" label={({name, percent}) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                    {productSalesData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number)} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>

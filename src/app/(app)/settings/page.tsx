@@ -1,3 +1,8 @@
+"use client"
+
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
 import {
   Card,
   CardContent,
@@ -5,109 +10,112 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
+import { useLiveQuery } from "dexie-react-hooks"
+import { db } from "@/lib/db"
+import { SettingsSchema, type AppSettings } from "@/lib/schemas"
+import { toast } from "sonner"
+import { useEffect } from "react"
+
 
 export default function SettingsPage() {
+  const appSettings = useLiveQuery(() => db.settings.get('app'), []);
+
+  const form = useForm<z.infer<typeof SettingsSchema>>({
+    resolver: zodResolver(SettingsSchema),
+    defaultValues: {
+        id: 'app',
+        theme: 'system',
+        currency: 'USD',
+        taxRate: 0,
+        lowStockThreshold: 10,
+    }
+  });
+
+  useEffect(() => {
+    if (appSettings) {
+      form.reset(appSettings);
+    }
+  }, [appSettings, form]);
+
+  async function onSubmit(values: z.infer<typeof SettingsSchema>) {
+    try {
+      await db.settings.put(values, 'app');
+      toast.success("Settings saved successfully!");
+    } catch(e) {
+      console.error(e);
+      toast.error("Failed to save settings.");
+    }
+  }
+
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-2">
+    <div className="mx-auto grid w-full max-w-2xl gap-2">
       <h1 className="text-3xl font-semibold">Settings</h1>
-      <Tabs defaultValue="profile">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="shop">Shop</TabsTrigger>
-          <TabsTrigger value="billing">Billing</TabsTrigger>
-          <TabsTrigger value="notifications">Notifications</TabsTrigger>
-        </TabsList>
-        <TabsContent value="profile">
-          <Card>
-            <CardHeader>
-              <CardTitle>Profile</CardTitle>
-              <CardDescription>
-                Manage your personal information and password.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
-                <Input id="name" defaultValue="John Doe" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" defaultValue="john@example.com" />
-              </div>
-              <Button>Save Changes</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="shop">
-          <Card>
-            <CardHeader>
-              <CardTitle>Shop Settings</CardTitle>
-              <CardDescription>
-                Update your shop's details and preferences.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="shop-name">Shop Name</Label>
-                <Input id="shop-name" defaultValue="My Awesome Shop" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="shop-currency">Currency</Label>
-                <Input id="shop-currency" defaultValue="USD" />
-              </div>
-              <Button>Save Changes</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="billing">
-          <Card>
-            <CardHeader>
-              <CardTitle>Billing</CardTitle>
-              <CardDescription>
-                Manage your subscription and payment methods.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-               <div>
-                 <p className="text-sm font-medium">Current Plan: Pro</p>
-                 <p className="text-sm text-muted-foreground">Renews on December 1, 2024</p>
-               </div>
-               <Button variant="outline">Manage Subscription</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="notifications">
-          <Card>
-            <CardHeader>
-              <CardTitle>Notifications</CardTitle>
-              <CardDescription>
-                Choose how you want to be notified.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Checkbox id="email-notifications" defaultChecked/>
-                <Label htmlFor="email-notifications">Email Notifications</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="push-notifications" />
-                <Label htmlFor="push-notifications">Push Notifications</Label>
-              </div>
-              <Button>Save Preferences</Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+        <Card>
+          <CardHeader>
+            <CardTitle>Application Settings</CardTitle>
+            <CardDescription>
+              Manage your application-wide settings.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                    control={form.control}
+                    name="currency"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Currency Code</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. USD, EUR" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="taxRate"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Tax Rate (%)</FormLabel>
+                        <FormControl>
+                           <Input type="number" placeholder="8.25" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+                 <FormField
+                  control={form.control}
+                  name="lowStockThreshold"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Low Stock Threshold</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="10" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit">Save Settings</Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
     </div>
   )
 }

@@ -1,0 +1,172 @@
+"use client"
+
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/lib/db";
+import { useParams } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter
+} from "@/components/ui/card"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Button } from "@/components/ui/button"
+import { Printer, Download, MessageSquare } from "lucide-react"
+import { formatCurrency } from "@/lib/utils"
+import { format } from 'date-fns';
+import { toast } from "sonner"
+
+
+export default function BillDetailsPage() {
+  const params = useParams();
+  const billId = params.id as string;
+  
+  const bill = useLiveQuery(() => db.bills.get(billId), [billId]);
+  const billItems = useLiveQuery(() => db.billItems.where('billId').equals(billId).toArray(), [billId]);
+  const shop = useLiveQuery(() => bill ? db.shops.get(bill.shopId) : undefined, [bill]);
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+
+  const handlePrint = () => {
+    window.print();
+  }
+
+  const handleShare = () => {
+    if (!bill || !billItems || !shop) return;
+    
+    let message = `*Invoice from ${shop.name}*\n\n`;
+    message += `Bill No: ${bill.id}\n`;
+    message += `Date: ${format(new Date(bill.dateISO), 'PPP')}\n\n`;
+    message += `*Items:*\n`;
+    billItems.forEach(item => {
+        message += `- ${item.name} (${item.qty} x ${formatCurrency(item.price, settings?.currency)}) = ${formatCurrency(item.lineTotal, settings?.currency)}\n`;
+    });
+    message += `\n*Subtotal:* ${formatCurrency(bill.subtotal, settings?.currency)}\n`;
+    if (bill.discount > 0) {
+      message += `*Discount:* -${formatCurrency(bill.discount, settings?.currency)}\n`;
+    }
+    message += `*Tax:* ${formatCurrency(bill.tax, settings?.currency)}\n`;
+    message += `*Total:* *${formatCurrency(bill.total, settings?.currency)}*\n\n`;
+    message += `Thank you for your business!`;
+
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(whatsappUrl, '_blank');
+    toast.info("Opening WhatsApp to share bill.");
+  }
+  
+  const handleDownloadPdf = () => {
+    toast.info("PDF download is not yet implemented.");
+  }
+
+
+  if (!bill || !billItems || !shop) {
+    return <div>Loading...</div>
+  }
+
+  return (
+    <>
+    <style>{`
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-section, #print-section * {
+                visibility: visible;
+            }
+            #print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    `}</style>
+    <div className="space-y-4">
+        <div className="flex justify-between items-center no-print">
+            <h1 className="text-2xl font-bold">Bill Details</h1>
+            <div className="flex gap-2">
+                <Button variant="outline" onClick={handleShare}><MessageSquare className="mr-2 h-4 w-4" /> Share</Button>
+                <Button variant="outline" onClick={handleDownloadPdf}><Download className="mr-2 h-4 w-4" /> PDF</Button>
+                <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
+            </div>
+        </div>
+        <Card id="print-section">
+            <CardHeader>
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h2 className="text-xl font-bold text-primary">{shop.name}</h2>
+                        <p className="text-muted-foreground">{shop.address}</p>
+                        <p className="text-muted-foreground">{shop.phone}</p>
+                    </div>
+                    <div className="text-right">
+                        <CardTitle>Invoice</CardTitle>
+                        <CardDescription>#{bill.id}</CardDescription>
+                        <p className="text-sm text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Item</TableHead>
+                            <TableHead className="text-center">Quantity</TableHead>
+                            <TableHead className="text-right">Price</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {billItems.map(item => (
+                            <TableRow key={item.id}>
+                                <TableCell>{item.name}</TableCell>
+                                <TableCell className="text-center">{item.qty}</TableCell>
+                                <TableCell className="text-right">{formatCurrency(item.price, settings?.currency)}</TableCell>
+                                <TableCell className="text-right">{formatCurrency(item.lineTotal, settings?.currency)}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+            <CardFooter>
+                 <div className="w-full space-y-2">
+                    <div className="flex justify-end">
+                        <div className="w-full max-w-sm space-y-2">
+                            <div className="flex justify-between">
+                                <span className="text-muted-foreground">Subtotal</span>
+                                <span>{formatCurrency(bill.subtotal, settings?.currency)}</span>
+                            </div>
+                            {bill.discount > 0 && (
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">Discount</span>
+                                    <span>-{formatCurrency(bill.discount, settings?.currency)}</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between">
+                                <span className="text-muted-foreground">Tax</span>
+                                <span>{formatCurrency(bill.tax, settings?.currency)}</span>
+                            </div>
+                            <hr className="my-2"/>
+                            <div className="flex justify-between font-bold text-lg">
+                                <span>Total</span>
+                                <span>{formatCurrency(bill.total, settings?.currency)}</span>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </CardFooter>
+        </Card>
+    </div>
+    </>
+  )
+}
