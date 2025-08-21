@@ -3,16 +3,16 @@
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
 import { saveAs } from "file-saver"
+import { db } from "@/lib/db";
 
-interface ExportDataButtonProps {
-  data: any[];
-  filename: string;
-}
-
-export function ExportDataButton({ data, filename }: ExportDataButtonProps) {
-  const handleExport = () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    saveAs(blob, filename);
+export function ExportDataButton() {
+  const handleExport = async () => {
+    const allData: { [key: string]: any[] } = {};
+    for (const table of db.tables) {
+        allData[table.name] = await table.toArray();
+    }
+    const blob = new Blob([JSON.stringify(allData, null, 2)], { type: "application/json" });
+    saveAs(blob, `shop-manager-backup-${new Date().toISOString().split('T')[0]}.json`);
   };
 
   return (
