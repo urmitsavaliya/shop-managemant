@@ -66,7 +66,7 @@ export default function BillDetailsPage() {
     toast.info("Opening WhatsApp to share bill.");
   }
   
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     const input = document.getElementById('print-section');
     if (!input || !bill) {
         toast.error("Could not find bill element to download.");
@@ -74,21 +74,30 @@ export default function BillDetailsPage() {
     }
 
     toast.info("Generating PDF...");
+
+    // Temporarily increase width for better PDF layout
+    const originalWidth = input.style.width;
+    const originalMaxWidth = input.style.maxWidth;
+    input.style.width = '100%';
+    input.style.maxWidth = 'none';
     
-    html2canvas(input, { scale: 5 })
-      .then((canvas) => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-        pdf.save(`invoice-${bill.id}.pdf`);
-        toast.success("PDF downloaded successfully!");
-      })
-      .catch(err => {
-        console.error("Error generating PDF", err);
-        toast.error("Failed to generate PDF.");
-      });
+    try {
+      const canvas = await html2canvas(input, { scale: 3 });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`invoice-${bill.id}.pdf`);
+      toast.success("PDF downloaded successfully!");
+    } catch(err) {
+      console.error("Error generating PDF", err);
+      toast.error("Failed to generate PDF.");
+    } finally {
+       // Restore original styles
+       input.style.width = originalWidth;
+       input.style.maxWidth = originalMaxWidth;
+    }
   }
 
 
