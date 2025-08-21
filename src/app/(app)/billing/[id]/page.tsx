@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useLiveQuery } from "dexie-react-hooks";
@@ -120,6 +121,12 @@ export default function BillDetailsPage() {
         #print-section .invoice-primary-text {
             color: var(--invoice-primary-color);
         }
+        #print-section .invoice-header {
+            font-size: calc(var(--invoice-font-size) * 1.5);
+        }
+        #print-section .invoice-total {
+            font-size: calc(var(--invoice-font-size) * 1.2);
+        }
         @media print {
             body * {
                 visibility: hidden;
@@ -159,14 +166,14 @@ export default function BillDetailsPage() {
                          {invoiceLogo && (
                             <img src={invoiceLogo} alt="Shop Logo" style={{width: '100px', height: '100px', objectFit: 'contain'}} className="mb-4" />
                          )}
-                        <h2 className="text-xl font-bold invoice-primary-text">{shop.name}</h2>
+                        <h2 className="font-bold invoice-primary-text invoice-header">{shop.name}</h2>
                         <p className="text-muted-foreground">{shop.address}</p>
                         <p className="text-muted-foreground">{shop.phone}</p>
                     </div>
                     <div className="text-right">
-                        <CardTitle className="invoice-primary-text">Invoice</CardTitle>
+                        <CardTitle className="invoice-primary-text invoice-header">Invoice</CardTitle>
                         <CardDescription>#{bill.id}</CardDescription>
-                        <p className="text-sm text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
+                        <p className="text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
                          {bill.customerName && <p className="text-muted-foreground mt-2">To: {bill.customerName}</p>}
                     </div>
                 </div>
@@ -212,7 +219,7 @@ export default function BillDetailsPage() {
                                 <span>{formatCurrency(bill.tax, settings?.currency)}</span>
                             </div>
                             <hr className="my-2"/>
-                            <div className="flex justify-between font-bold text-lg invoice-primary-text">
+                            <div className="flex justify-between font-bold invoice-primary-text invoice-total">
                                 <span>Total</span>
                                 <span>{formatCurrency(bill.total, settings?.currency)}</span>
                             </div>
