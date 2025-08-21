@@ -43,7 +43,11 @@ export function UserNav() {
           <DropdownMenuItem asChild>
             <Link href="/settings">
               Settings
-              <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/auth/lock">
+              Lock Screen
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
@@ -51,7 +55,6 @@ export function UserNav() {
         <DropdownMenuItem asChild>
           <Link href="/auth/login">
             Log out
-            <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
           </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>

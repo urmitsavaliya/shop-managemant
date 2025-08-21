@@ -22,9 +22,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { useLiveQuery } from "dexie-react-hooks"
 import { db } from "@/lib/db"
-import { SettingsSchema, type AppSettings } from "@/lib/schemas"
+import { SettingsSchema } from "@/lib/schemas"
 import { toast } from "sonner"
 import { useEffect } from "react"
+import { ExportDataButton } from "@/components/app/export-data-button"
 
 
 export default function SettingsPage() {
@@ -58,7 +59,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-2">
+    <div className="mx-auto grid w-full max-w-2xl gap-6">
       <h1 className="text-3xl font-semibold">Settings</h1>
         <Card>
           <CardHeader>
@@ -114,6 +115,17 @@ export default function SettingsPage() {
                 <Button type="submit">Save Settings</Button>
               </form>
             </Form>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Data Management</CardTitle>
+            <CardDescription>
+              Export your application data for backup.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ExportDataButton />
           </CardContent>
         </Card>
     </div>

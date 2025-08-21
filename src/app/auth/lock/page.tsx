@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
@@ -23,14 +25,14 @@ export default function LockPage() {
         </div>
         <CardTitle className="text-2xl">Session Locked</CardTitle>
         <CardDescription>
-          Enter your password to unlock your session
+          Enter your PIN to unlock your session
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
+            <Label htmlFor="pin">PIN</Label>
+            <Input id="pin" type="password" required />
           </div>
           <Button type="submit" className="w-full" asChild>
             <Link href="/dashboard">Unlock</Link>
