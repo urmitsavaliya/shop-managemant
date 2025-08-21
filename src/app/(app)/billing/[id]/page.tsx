@@ -75,7 +75,7 @@ export default function BillDetailsPage() {
 
     toast.info("Generating PDF...");
     
-    html2canvas(input, { scale: 2 })
+    html2canvas(input, { scale: 3 })
       .then((canvas) => {
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
