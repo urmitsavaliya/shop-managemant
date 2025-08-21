@@ -25,6 +25,8 @@ import { Printer, Download, MessageSquare, ArrowLeft } from "lucide-react"
 import { formatCurrency } from "@/lib/utils"
 import { format } from 'date-fns';
 import { toast } from "sonner"
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 
 
 export default function BillDetailsPage() {
@@ -65,7 +67,28 @@ export default function BillDetailsPage() {
   }
   
   const handleDownloadPdf = () => {
-    toast.info("PDF download is not yet implemented.");
+    const input = document.getElementById('print-section');
+    if (!input || !bill) {
+        toast.error("Could not find bill element to download.");
+        return;
+    }
+
+    toast.info("Generating PDF...");
+    
+    html2canvas(input, { scale: 2 })
+      .then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save(`invoice-${bill.id}.pdf`);
+        toast.success("PDF downloaded successfully!");
+      })
+      .catch(err => {
+        console.error("Error generating PDF", err);
+        toast.error("Failed to generate PDF.");
+      });
   }
 
 
