@@ -167,7 +167,7 @@ export default function BillDetailsPage() {
                         <CardTitle className="invoice-primary-text">Invoice</CardTitle>
                         <CardDescription>#{bill.id}</CardDescription>
                         <p className="text-sm text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
-                         {bill.customerName && <p className="text-sm text-muted-foreground mt-2">To: {bill.customerName}</p>}
+                         {bill.customerName && <p className="text-muted-foreground mt-2">To: {bill.customerName}</p>}
                     </div>
                 </div>
             </CardHeader>
