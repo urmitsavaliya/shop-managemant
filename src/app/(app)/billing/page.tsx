@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useMemo, useEffect } from 'react';
@@ -110,54 +111,73 @@ export default function BillingPage() {
 
   const handleSaveBill = async () => {
     if (!currentShopId || cart.length === 0) {
-      toast.error("Cannot save empty bill.");
-      return;
+        toast.error("Cannot save empty bill.");
+        return;
     }
+
     try {
-      const billId = await db.transaction('rw', db.bills, db.billItems, db.products, async () => {
-        const billNumber = await generateBillNumber(currentShopId);
-        const newBill = {
-          id: billNumber,
-          shopId: currentShopId,
-          customerName: customerName,
-          customerPhone: customerPhone,
-          dateISO: new Date().toISOString(),
-          subtotal: subtotal,
-          discount: discountAmount,
-          tax: taxAmount,
-          total: grandTotal,
-        };
-        await db.bills.add(newBill);
+        const billId = await db.transaction('rw', db.bills, db.billItems, db.products, async () => {
+            const billNumber = await generateBillNumber(currentShopId);
+            
+            // 1. Check stock and prepare updates
+            const productIds = cart.map(item => item.id!);
+            const productsInDb = await db.products.where('id').anyOf(productIds).toArray();
+            const productUpdates: { key: string, changes: { quantity: number } }[] = [];
 
-        const billItems = cart.map(item => ({
-          billId: newBill.id,
-          productId: item.id!,
-          name: item.name,
-          price: item.price,
-          qty: item.qty,
-          lineTotal: item.price * item.qty,
-        }));
-        await db.billItems.bulkAdd(billItems);
+            for (const item of cart) {
+                const product = productsInDb.find(p => p.id === item.id);
+                if (!product || product.quantity < item.qty) {
+                    throw new Error(`Insufficient stock for ${item.name}. Available: ${product?.quantity}, Required: ${item.qty}`);
+                }
+                productUpdates.push({
+                    key: item.id!,
+                    changes: { quantity: product.quantity - item.qty }
+                });
+            }
 
-        for (const item of cart) {
-          await db.products.update(item.id!, {
-            quantity: item.quantity - item.qty,
-          });
-        }
-        return newBill.id;
-      });
+            // 2. Create the bill
+            const newBill = {
+                id: billNumber,
+                shopId: currentShopId,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                dateISO: new Date().toISOString(),
+                subtotal: subtotal,
+                discount: discountAmount,
+                tax: taxAmount,
+                total: grandTotal,
+            };
+            await db.bills.add(newBill);
 
-      toast.success('Bill saved successfully!');
-      setCart([]);
-      setDiscount(0);
-      setCustomerName('');
-      setCustomerPhone('');
-      router.push(`/billing/${billId}`);
-    } catch (error) {
-      console.error("Failed to save bill:", error);
-      toast.error("Failed to save bill. Check stock levels and try again.");
+            // 3. Create bill items
+            const billItems = cart.map(item => ({
+                billId: newBill.id,
+                productId: item.id!,
+                name: item.name,
+                price: item.price,
+                qty: item.qty,
+                lineTotal: item.price * item.qty,
+            }));
+            await db.billItems.bulkAdd(billItems);
+
+            // 4. Apply stock updates
+            await db.products.bulkUpdate(productUpdates);
+
+            return newBill.id;
+        });
+
+        toast.success('Bill saved successfully!');
+        setCart([]);
+        setDiscount(0);
+        setCustomerName('');
+        setCustomerPhone('');
+        router.push(`/billing/${billId}`);
+
+    } catch (error: any) {
+        console.error("Failed to save bill:", error);
+        toast.error(error.message || "Failed to save bill. Check stock levels and try again.");
     }
-  };
+};
 
   const generateBillNumber = async (shopId: string) => {
     const today = new Date();
