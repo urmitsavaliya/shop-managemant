@@ -63,8 +63,11 @@ export const SettingsSchema = z.object({
   currency: z.string().default("USD"),
   taxRate: z.number().min(0).max(100).default(0),
   lowStockThreshold: z.number().int().min(0).default(10),
-  invoicePrimaryColor: z.string().optional(),
-  invoiceFontSize: z.number().optional(),
   invoiceLogo: z.string().optional(),
+  invoicePrimaryColor: z.string().optional(),
+  invoiceBackgroundColor: z.string().optional(),
+  invoiceHeaderFontSize: z.number().optional(),
+  invoiceBodyFontSize: z.number().optional(),
+  invoiceTotalFontSize: z.number().optional(),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;

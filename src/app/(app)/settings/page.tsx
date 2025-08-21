@@ -41,9 +41,12 @@ export default function SettingsPage() {
         currency: 'USD',
         taxRate: 0,
         lowStockThreshold: 10,
-        invoicePrimaryColor: '#000000',
-        invoiceFontSize: 14,
         invoiceLogo: '',
+        invoicePrimaryColor: '#000000',
+        invoiceBackgroundColor: '#ffffff',
+        invoiceHeaderFontSize: 24,
+        invoiceBodyFontSize: 14,
+        invoiceTotalFontSize: 18,
     }
   });
 
@@ -165,7 +168,7 @@ export default function SettingsPage() {
                   name="invoicePrimaryColor"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Invoice Primary Color</FormLabel>
+                      <FormLabel>Primary Color</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input type="text" placeholder="#000000" {...field} />
@@ -177,14 +180,59 @@ export default function SettingsPage() {
                     </FormItem>
                   )}
                 />
-                <FormField
+                 <FormField
                   control={form.control}
-                  name="invoiceFontSize"
+                  name="invoiceBackgroundColor"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Invoice Font Size (px)</FormLabel>
+                      <FormLabel>Background Color</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input type="text" placeholder="#ffffff" {...field} />
+                          <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
+                           <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                    control={form.control}
+                    name="invoiceHeaderFontSize"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Header Font Size (px)</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="24" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                  control={form.control}
+                  name="invoiceBodyFontSize"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Body Font Size (px)</FormLabel>
                       <FormControl>
                         <Input type="number" placeholder="14" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="invoiceTotalFontSize"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Total Font Size (px)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="18" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -106,26 +106,37 @@ export default function BillDetailsPage() {
     return <div>Loading...</div>
   }
 
-  const { invoicePrimaryColor = '#000000', invoiceFontSize = 14, invoiceLogo } = settings;
+  const { 
+    invoicePrimaryColor = '#000000',
+    invoiceBackgroundColor = '#ffffff',
+    invoiceHeaderFontSize = 24,
+    invoiceBodyFontSize = 14,
+    invoiceTotalFontSize = 18,
+    invoiceLogo,
+   } = settings;
 
   return (
     <>
     <style>{`
         :root {
             --invoice-primary-color: ${invoicePrimaryColor};
-            --invoice-font-size: ${invoiceFontSize}px;
+            --invoice-background-color: ${invoiceBackgroundColor};
+            --invoice-header-font-size: ${invoiceHeaderFontSize}px;
+            --invoice-body-font-size: ${invoiceBodyFontSize}px;
+            --invoice-total-font-size: ${invoiceTotalFontSize}px;
         }
         #print-section {
-            font-size: var(--invoice-font-size);
+            font-size: var(--invoice-body-font-size);
+            background-color: var(--invoice-background-color);
         }
         #print-section .invoice-primary-text {
             color: var(--invoice-primary-color);
         }
         #print-section .invoice-header {
-            font-size: calc(var(--invoice-font-size) * 1.5);
+            font-size: var(--invoice-header-font-size);
         }
         #print-section .invoice-total {
-            font-size: calc(var(--invoice-font-size) * 1.2);
+            font-size: var(--invoice-total-font-size);
         }
         @media print {
             body * {
