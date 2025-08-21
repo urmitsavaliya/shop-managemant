@@ -16,7 +16,7 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/shops", label: "Shops", icon: Store },
   { href: "/products", label: "Products", icon: Package },
-  { href: "/billing", label: "Billing", icon: CreditCard },
+  { href: "/billing/list", label: "Billing", icon: CreditCard },
   { href: "/reports", label: "Reports", icon: LineChart },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

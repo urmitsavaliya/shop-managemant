@@ -2,7 +2,8 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -20,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Printer, Download, MessageSquare } from "lucide-react"
+import { Printer, Download, MessageSquare, ArrowLeft } from "lucide-react"
 import { formatCurrency } from "@/lib/utils"
 import { format } from 'date-fns';
 import { toast } from "sonner"
@@ -28,6 +29,7 @@ import { toast } from "sonner"
 
 export default function BillDetailsPage() {
   const params = useParams();
+  const router = useRouter();
   const billId = params.id as string;
   
   const bill = useLiveQuery(() => db.bills.get(billId), [billId]);
@@ -67,7 +69,7 @@ export default function BillDetailsPage() {
   }
 
 
-  if (!bill || !billItems || !shop) {
+  if (!bill || !shop) {
     return <div>Loading...</div>
   }
 
@@ -94,7 +96,12 @@ export default function BillDetailsPage() {
     `}</style>
     <div className="space-y-4">
         <div className="flex justify-between items-center no-print">
-            <h1 className="text-2xl font-bold">Bill Details</h1>
+            <Button variant="outline" asChild>
+                <Link href="/billing/list">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Bill List
+                </Link>
+            </Button>
             <div className="flex gap-2">
                 <Button variant="outline" onClick={handleShare}><MessageSquare className="mr-2 h-4 w-4" /> Share</Button>
                 <Button variant="outline" onClick={handleDownloadPdf}><Download className="mr-2 h-4 w-4" /> PDF</Button>
@@ -113,6 +120,7 @@ export default function BillDetailsPage() {
                         <CardTitle>Invoice</CardTitle>
                         <CardDescription>#{bill.id}</CardDescription>
                         <p className="text-sm text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
+                         {bill.customerName && <p className="text-sm text-muted-foreground mt-2">To: {bill.customerName}</p>}
                     </div>
                 </div>
             </CardHeader>
@@ -127,7 +135,7 @@ export default function BillDetailsPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {billItems.map(item => (
+                        {billItems?.map(item => (
                             <TableRow key={item.id}>
                                 <TableCell>{item.name}</TableCell>
                                 <TableCell className="text-center">{item.qty}</TableCell>

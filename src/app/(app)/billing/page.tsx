@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Search, X, Plus, Minus, Percent, Receipt, User as UserIcon } from 'lucide-react';
+import { Search, X, Plus, Minus, Percent, Receipt, User as UserIcon, List } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import {
   AlertDialog,
@@ -38,6 +38,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import Link from 'next/link';
 
 interface CartItem extends Product {
   qty: number;
@@ -173,150 +174,160 @@ export default function BillingPage() {
 
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-      <div className="lg:col-span-2">
-        <Card>
-          <CardHeader>
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search products by name, SKU, or barcode..."
-                className="w-full pl-8"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            {searchTerm && products && products.length > 0 && (
-              <div className="absolute z-10 w-full bg-background border rounded-md mt-12 shadow-lg">
-                {products.map(p => (
-                  <div key={p.id} onClick={() => addToCart(p)} className="p-2 hover:bg-muted cursor-pointer">
-                    {p.name} ({p.quantity} in stock)
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead className="w-[120px]">Price</TableHead>
-                  <TableHead className="w-[150px]">Quantity</TableHead>
-                  <TableHead className="w-[120px] text-right">Total</TableHead>
-                  <TableHead className="w-[50px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {cart.map(item => (
-                  <TableRow key={item.id}>
-                    <TableCell>{item.name}</TableCell>
-                    <TableCell>{formatCurrency(item.price, currency)}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, item.qty - 1)}><Minus className="h-3 w-3" /></Button>
-                        <span>{item.qty}</span>
-                        <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, item.qty + 1)}><Plus className="h-3 w-3" /></Button>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">{formatCurrency(item.price * item.qty, currency)}</TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, 0)}><X className="h-4 w-4" /></Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {cart.length === 0 && (
-                    <TableRow>
-                        <TableCell colSpan={5} className="text-center text-muted-foreground py-10">
-                            Your cart is empty. Add products to get started.
-                        </TableCell>
-                    </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">New Bill</h1>
+        <Button variant="outline" asChild>
+          <Link href="/billing/list">
+            <List className="mr-2 h-4 w-4" /> All Bills
+          </Link>
+        </Button>
       </div>
-
-      <div className="space-y-6">
-        <Card>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div className="lg:col-span-2">
+          <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><UserIcon className="h-5 w-5" /> Customer Details</CardTitle>
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search products by name, SKU, or barcode..."
+                  className="w-full pl-8"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              {searchTerm && products && products.length > 0 && (
+                <div className="absolute z-10 w-full bg-background border rounded-md mt-12 shadow-lg">
+                  {products.map(p => (
+                    <div key={p.id} onClick={() => addToCart(p)} className="p-2 hover:bg-muted cursor-pointer">
+                      {p.name} ({p.quantity} in stock)
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Product</TableHead>
+                    <TableHead className="w-[120px]">Price</TableHead>
+                    <TableHead className="w-[150px]">Quantity</TableHead>
+                    <TableHead className="w-[120px] text-right">Total</TableHead>
+                    <TableHead className="w-[50px]"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {cart.map(item => (
+                    <TableRow key={item.id}>
+                      <TableCell>{item.name}</TableCell>
+                      <TableCell>{formatCurrency(item.price, currency)}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, item.qty - 1)}><Minus className="h-3 w-3" /></Button>
+                          <span>{item.qty}</span>
+                          <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, item.qty + 1)}><Plus className="h-3 w-3" /></Button>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">{formatCurrency(item.price * item.qty, currency)}</TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, 0)}><X className="h-4 w-4" /></Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {cart.length === 0 && (
+                      <TableRow>
+                          <TableCell colSpan={5} className="text-center text-muted-foreground py-10">
+                              Your cart is empty. Add products to get started.
+                          </TableCell>
+                      </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card>
+              <CardHeader>
+                  <CardTitle className="flex items-center gap-2"><UserIcon className="h-5 w-5" /> Customer Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                   <Input
+                    type="text"
+                    placeholder="Customer Name (Optional)"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                  />
+                   <Input
+                    type="tel"
+                    placeholder="Customer Phone (Optional)"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                  />
+              </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Bill Summary</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-                 <Input
-                  type="text"
-                  placeholder="Customer Name"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                />
-                 <Input
-                  type="tel"
-                  placeholder="Customer Phone"
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                />
-            </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Bill Summary</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span>{formatCurrency(subtotal, currency)}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>Discount</span>
-              <div className="flex items-center gap-2 w-24">
-                <Input
-                  type="number"
-                  value={discount}
-                  onChange={(e) => setDiscount(Math.max(0, Math.min(100, Number(e.target.value))))}
-                  className="w-full text-right h-8"
-                  placeholder="0"
-                />
-                <Percent className="h-4 w-4 text-muted-foreground" />
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>{formatCurrency(subtotal, currency)}</span>
               </div>
-            </div>
-            <div className="flex justify-between text-destructive">
-                <span>Discount Amount</span>
-                <span>-{formatCurrency(discountAmount, currency)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Tax ({taxRate}%)</span>
-              <span>{formatCurrency(taxAmount, currency)}</span>
-            </div>
-            <hr/>
-            <div className="flex justify-between font-bold text-lg">
-              <span>Grand Total</span>
-              <span>{formatCurrency(grandTotal, currency)}</span>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button className="w-full" disabled={cart.length === 0}>
-                  <Receipt className="mr-2 h-4 w-4" /> Save Bill
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Confirm Bill</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will save the bill and deduct products from inventory. This action cannot be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleSaveBill}>Confirm & Save</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </CardFooter>
-        </Card>
+              <div className="flex items-center justify-between">
+                <span>Discount</span>
+                <div className="flex items-center gap-2 w-24">
+                  <Input
+                    type="number"
+                    value={discount}
+                    onChange={(e) => setDiscount(Math.max(0, Math.min(100, Number(e.target.value))))}
+                    className="w-full text-right h-8"
+                    placeholder="0"
+                  />
+                  <Percent className="h-4 w-4 text-muted-foreground" />
+                </div>
+              </div>
+              <div className="flex justify-between text-destructive">
+                  <span>Discount Amount</span>
+                  <span>-{formatCurrency(discountAmount, currency)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Tax ({taxRate}%)</span>
+                <span>{formatCurrency(taxAmount, currency)}</span>
+              </div>
+              <hr/>
+              <div className="flex justify-between font-bold text-lg">
+                <span>Grand Total</span>
+                <span>{formatCurrency(grandTotal, currency)}</span>
+              </div>
+            </CardContent>
+            <CardFooter>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button className="w-full" disabled={cart.length === 0}>
+                    <Receipt className="mr-2 h-4 w-4" /> Save Bill
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Confirm Bill</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will save the bill and deduct products from inventory. This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleSaveBill}>Confirm & Save</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </CardFooter>
+          </Card>
+        </div>
       </div>
     </div>
   );
