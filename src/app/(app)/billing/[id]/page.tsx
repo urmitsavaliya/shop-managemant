@@ -157,7 +157,7 @@ export default function BillDetailsPage() {
                 <div className="flex justify-between items-start">
                     <div>
                          {invoiceLogo && (
-                            &lt;img src={invoiceLogo} alt="Shop Logo" style={{width: '100px', height: '100px', objectFit: 'contain'}} className="mb-4" /&gt;
+                            <img src={invoiceLogo} alt="Shop Logo" style={{width: '100px', height: '100px', objectFit: 'contain'}} className="mb-4" />
                          )}
                         <h2 className="text-xl font-bold invoice-primary-text">{shop.name}</h2>
                         <p className="text-muted-foreground">{shop.address}</p>
