@@ -27,7 +27,6 @@ import { format } from 'date-fns';
 import { toast } from "sonner"
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
-import Image from "next/image";
 
 
 export default function BillDetailsPage() {
@@ -158,7 +157,7 @@ export default function BillDetailsPage() {
                 <div className="flex justify-between items-start">
                     <div>
                          {invoiceLogo && (
-                            <Image src={invoiceLogo} alt="Shop Logo" width={100} height={100} className="mb-4" />
+                            &lt;img src={invoiceLogo} alt="Shop Logo" style={{width: '100px', height: '100px', objectFit: 'contain'}} className="mb-4" /&gt;
                          )}
                         <h2 className="text-xl font-bold invoice-primary-text">{shop.name}</h2>
                         <p className="text-muted-foreground">{shop.address}</p>
