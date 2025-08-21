@@ -11,10 +11,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { PieChart as PieIcon, TrendingUp, ShoppingBag, DollarSign, Package, Receipt } from "lucide-react"
+import { PieChart as PieIcon, TrendingUp, ShoppingBag, DollarSign, Package, Receipt, Download } from "lucide-react"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { format, startOfDay, endOfDay, subDays } from 'date-fns';
 import { formatCurrency } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import Papa from "papaparse";
+import { saveAs } from "file-saver";
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
 
@@ -90,11 +93,37 @@ export default function ReportsPage() {
     return Object.values(salesByProduct).sort((a,b) => b.value - a.value).slice(0, 5);
   }, [billItems]);
 
+  const handleExport = () => {
+    if (!bills || !billItems) return;
+    
+    const reportData = bills.map(bill => {
+      const items = billItems.filter(item => item.billId === bill.id);
+      return {
+        billId: bill.id,
+        date: format(new Date(bill.dateISO), 'yyyy-MM-dd HH:mm'),
+        customerName: bill.customerName,
+        customerPhone: bill.customerPhone,
+        subtotal: bill.subtotal,
+        discount: bill.discount,
+        tax: bill.tax,
+        total: bill.total,
+        items: items.map(i => `${i.name} (x${i.qty})`).join(', ')
+      }
+    });
+
+    const csv = Papa.unparse(reportData);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    saveAs(blob, `sales_report_${format(new Date(), 'yyyyMMdd')}.csv`);
+  };
 
   return (
     <div className="grid gap-6">
        <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Reports</h1>
+        <Button size="sm" variant="outline" onClick={handleExport} disabled={!bills || bills.length === 0}>
+            <Download className="mr-2 h-4 w-4" />
+            Export CSV
+        </Button>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card>

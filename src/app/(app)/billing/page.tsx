@@ -25,7 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Search, X, Plus, Minus, Percent, Receipt } from 'lucide-react';
+import { Search, X, Plus, Minus, Percent, Receipt, User as UserIcon } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import {
   AlertDialog,
@@ -50,6 +50,8 @@ export default function BillingPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [discount, setDiscount] = useState(0);
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
 
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const taxRate = settings?.taxRate ?? 0;
@@ -116,6 +118,8 @@ export default function BillingPage() {
         const newBill = {
           id: billNumber,
           shopId: currentShopId,
+          customerName: customerName,
+          customerPhone: customerPhone,
           dateISO: new Date().toISOString(),
           subtotal: subtotal,
           discount: discountAmount,
@@ -145,6 +149,8 @@ export default function BillingPage() {
       toast.success('Bill saved successfully!');
       setCart([]);
       setDiscount(0);
+      setCustomerName('');
+      setCustomerPhone('');
       router.push(`/billing/${billId}`);
     } catch (error) {
       console.error("Failed to save bill:", error);
@@ -234,6 +240,25 @@ export default function BillingPage() {
       </div>
 
       <div className="space-y-6">
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><UserIcon className="h-5 w-5" /> Customer Details</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 <Input
+                  type="text"
+                  placeholder="Customer Name"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                />
+                 <Input
+                  type="tel"
+                  placeholder="Customer Phone"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                />
+            </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Bill Summary</CardTitle>
