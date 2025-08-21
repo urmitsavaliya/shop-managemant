@@ -151,6 +151,7 @@ export default function BillingPage() {
 
             // 3. Create bill items
             const billItems = cart.map(item => ({
+                id: crypto.randomUUID(),
                 billId: newBill.id,
                 productId: item.id!,
                 name: item.name,
