@@ -32,6 +32,8 @@ export function InvoicePreview() {
     invoiceBodyFontSize = 14,
     invoiceTotalFontSize = 18,
     invoiceLogo,
+    invoiceLogoWidth = 100,
+    invoiceLogoHeight = 100,
     currency = 'USD'
    } = watchedValues;
 
@@ -89,7 +91,7 @@ export function InvoicePreview() {
                 <div className="flex justify-between items-start">
                     <div>
                          {invoiceLogo && (
-                            <img src={invoiceLogo} alt="Shop Logo" style={{width: '100px', height: '100px', objectFit: 'contain'}} className="mb-4" />
+                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4" />
                          )}
                         <h2 className="font-bold invoice-primary-text invoice-header">{mockShop.name}</h2>
                         <p className="text-muted-foreground">{mockShop.address}</p>

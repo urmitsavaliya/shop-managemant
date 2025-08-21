@@ -69,5 +69,7 @@ export const SettingsSchema = z.object({
   invoiceHeaderFontSize: z.number().optional(),
   invoiceBodyFontSize: z.number().optional(),
   invoiceTotalFontSize: z.number().optional(),
+  invoiceLogoWidth: z.number().optional(),
+  invoiceLogoHeight: z.number().optional(),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;

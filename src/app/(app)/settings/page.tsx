@@ -49,6 +49,8 @@ export default function SettingsPage() {
         invoiceHeaderFontSize: 24,
         invoiceBodyFontSize: 14,
         invoiceTotalFontSize: 18,
+        invoiceLogoWidth: 100,
+        invoiceLogoHeight: 100,
     }
   });
 
@@ -165,6 +167,34 @@ export default function SettingsPage() {
                     </FormItem>
                   )}
                 />
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <FormField
+                      control={form.control}
+                      name="invoiceLogoWidth"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Logo Width (px)</FormLabel>
+                          <FormControl>
+                              <Input type="number" placeholder="100" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                       <FormField
+                      control={form.control}
+                      name="invoiceLogoHeight"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Logo Height (px)</FormLabel>
+                          <FormControl>
+                              <Input type="number" placeholder="100" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}

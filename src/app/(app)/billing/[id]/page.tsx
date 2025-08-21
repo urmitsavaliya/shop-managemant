@@ -113,6 +113,8 @@ export default function BillDetailsPage() {
     invoiceBodyFontSize = 14,
     invoiceTotalFontSize = 18,
     invoiceLogo,
+    invoiceLogoWidth = 100,
+    invoiceLogoHeight = 100,
    } = settings;
 
   return (
@@ -175,7 +177,7 @@ export default function BillDetailsPage() {
                 <div className="flex justify-between items-start">
                     <div>
                          {invoiceLogo && (
-                            <img src={invoiceLogo} alt="Shop Logo" style={{width: '100px', height: '100px', objectFit: 'contain'}} className="mb-4" />
+                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4" />
                          )}
                         <h2 className="font-bold invoice-primary-text invoice-header">{shop.name}</h2>
                         <p className="text-muted-foreground">{shop.address}</p>

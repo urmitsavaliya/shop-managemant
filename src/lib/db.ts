@@ -38,6 +38,8 @@ db.on('populate', async () => {
         invoiceHeaderFontSize: 24,
         invoiceBodyFontSize: 14,
         invoiceTotalFontSize: 18,
+        invoiceLogoWidth: 100,
+        invoiceLogoHeight: 100,
     });
 
     const shopId = crypto.randomUUID();
