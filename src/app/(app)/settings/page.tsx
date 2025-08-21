@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -24,12 +25,13 @@ import { useLiveQuery } from "dexie-react-hooks"
 import { db } from "@/lib/db"
 import { SettingsSchema } from "@/lib/schemas"
 import { toast } from "sonner"
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { ExportDataButton } from "@/components/app/export-data-button"
-
+import Image from "next/image"
 
 export default function SettingsPage() {
   const appSettings = useLiveQuery(() => db.settings.get('app'), []);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof SettingsSchema>>({
     resolver: zodResolver(SettingsSchema),
@@ -39,6 +41,9 @@ export default function SettingsPage() {
         currency: 'USD',
         taxRate: 0,
         lowStockThreshold: 10,
+        invoicePrimaryColor: '#000000',
+        invoiceFontSize: 14,
+        invoiceLogo: '',
     }
   });
 
@@ -58,76 +63,152 @@ export default function SettingsPage() {
     }
   }
 
+  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        form.setValue('invoiceLogo', reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
       <h1 className="text-3xl font-semibold">Settings</h1>
-        <Card>
-          <CardHeader>
-            <CardTitle>Application Settings</CardTitle>
-            <CardDescription>
-              Manage your application-wide settings.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                    control={form.control}
-                    name="currency"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Currency Code</FormLabel>
-                        <FormControl>
-                            <Input placeholder="e.g. USD, EUR" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <FormField
-                    control={form.control}
-                    name="taxRate"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Tax Rate (%)</FormLabel>
-                        <FormControl>
-                           <Input type="number" placeholder="8.25" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                </div>
-                 <FormField
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Application Settings</CardTitle>
+              <CardDescription>
+                Manage your application-wide settings.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
                   control={form.control}
-                  name="lowStockThreshold"
+                  name="currency"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Currency Code</FormLabel>
+                      <FormControl>
+                          <Input placeholder="e.g. USD, EUR" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <FormField
+                  control={form.control}
+                  name="taxRate"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Tax Rate (%)</FormLabel>
+                      <FormControl>
+                          <Input type="number" placeholder="8.25" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+              </div>
+                <FormField
+                control={form.control}
+                name="lowStockThreshold"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Low Stock Threshold</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="10" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Invoice Customization</CardTitle>
+              <CardDescription>
+                Personalize your invoices with a logo, custom color, and font size.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+               <FormField
+                control={form.control}
+                name="invoiceLogo"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Invoice Logo</FormLabel>
+                    <FormControl>
+                      <div className="flex items-center gap-4">
+                        {field.value && <Image src={field.value} alt="Invoice logo preview" width={64} height={64} className="rounded-md object-contain border p-1" />}
+                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                          {field.value ? "Change Logo" : "Upload Logo"}
+                        </Button>
+                        <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/*" className="hidden"/>
+                      </div>
+                    </FormControl>
+                    <FormDescription>Upload your company logo. Recommended size: 200x200px.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="invoicePrimaryColor"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Low Stock Threshold</FormLabel>
+                      <FormLabel>Invoice Primary Color</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="10" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
+                        <div className="relative">
+                          <Input type="text" placeholder="#000000" {...field} />
+                          <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
+                           <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <Button type="submit">Save Settings</Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Data Management</CardTitle>
-            <CardDescription>
-              Export your application data for backup.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ExportDataButton />
-          </CardContent>
-        </Card>
+                <FormField
+                  control={form.control}
+                  name="invoiceFontSize"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Invoice Font Size (px)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="14" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Button type="submit">Save All Settings</Button>
+        </form>
+      </Form>
+        
+      <Card>
+        <CardHeader>
+          <CardTitle>Data Management</CardTitle>
+          <CardDescription>
+            Export your application data for backup.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ExportDataButton />
+        </CardContent>
+      </Card>
     </div>
   )
 }

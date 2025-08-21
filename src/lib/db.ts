@@ -32,6 +32,9 @@ db.on('populate', async () => {
         currency: 'USD',
         taxRate: 8.25,
         lowStockThreshold: 10,
+        invoicePrimaryColor: '#000000',
+        invoiceFontSize: 14,
+        invoiceLogo: '',
     });
 
     const shopId = crypto.randomUUID();

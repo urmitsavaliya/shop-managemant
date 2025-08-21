@@ -27,6 +27,7 @@ import { format } from 'date-fns';
 import { toast } from "sonner"
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import Image from "next/image";
 
 
 export default function BillDetailsPage() {
@@ -101,13 +102,25 @@ export default function BillDetailsPage() {
   }
 
 
-  if (!bill || !shop) {
+  if (!bill || !shop || !settings) {
     return <div>Loading...</div>
   }
+
+  const { invoicePrimaryColor = '#000000', invoiceFontSize = 14, invoiceLogo } = settings;
 
   return (
     <>
     <style>{`
+        :root {
+            --invoice-primary-color: ${invoicePrimaryColor};
+            --invoice-font-size: ${invoiceFontSize}px;
+        }
+        #print-section {
+            font-size: var(--invoice-font-size);
+        }
+        #print-section .invoice-primary-text {
+            color: var(--invoice-primary-color);
+        }
         @media print {
             body * {
                 visibility: hidden;
@@ -144,12 +157,15 @@ export default function BillDetailsPage() {
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
-                        <h2 className="text-xl font-bold text-primary">{shop.name}</h2>
+                         {invoiceLogo && (
+                            <Image src={invoiceLogo} alt="Shop Logo" width={100} height={100} className="mb-4" />
+                         )}
+                        <h2 className="text-xl font-bold invoice-primary-text">{shop.name}</h2>
                         <p className="text-muted-foreground">{shop.address}</p>
                         <p className="text-muted-foreground">{shop.phone}</p>
                     </div>
                     <div className="text-right">
-                        <CardTitle>Invoice</CardTitle>
+                        <CardTitle className="invoice-primary-text">Invoice</CardTitle>
                         <CardDescription>#{bill.id}</CardDescription>
                         <p className="text-sm text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
                          {bill.customerName && <p className="text-sm text-muted-foreground mt-2">To: {bill.customerName}</p>}
@@ -160,10 +176,10 @@ export default function BillDetailsPage() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Item</TableHead>
-                            <TableHead className="text-center">Quantity</TableHead>
-                            <TableHead className="text-right">Price</TableHead>
-                            <TableHead className="text-right">Total</TableHead>
+                            <TableHead className="invoice-primary-text">Item</TableHead>
+                            <TableHead className="text-center invoice-primary-text">Quantity</TableHead>
+                            <TableHead className="text-right invoice-primary-text">Price</TableHead>
+                            <TableHead className="text-right invoice-primary-text">Total</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -197,7 +213,7 @@ export default function BillDetailsPage() {
                                 <span>{formatCurrency(bill.tax, settings?.currency)}</span>
                             </div>
                             <hr className="my-2"/>
-                            <div className="flex justify-between font-bold text-lg">
+                            <div className="flex justify-between font-bold text-lg invoice-primary-text">
                                 <span>Total</span>
                                 <span>{formatCurrency(bill.total, settings?.currency)}</span>
                             </div>
