@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -28,6 +29,7 @@ import { toast } from "sonner"
 import { useEffect, useRef } from "react"
 import { ExportDataButton } from "@/components/app/export-data-button"
 import Image from "next/image"
+import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 
 export default function SettingsPage() {
   const appSettings = useLiveQuery(() => db.settings.get('app'), []);
@@ -78,7 +80,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-6">
+    <div className="mx-auto grid w-full max-w-6xl gap-6">
       <h1 className="text-3xl font-semibold">Settings</h1>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -138,106 +140,111 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>Invoice Customization</CardTitle>
               <CardDescription>
-                Personalize your invoices with a logo, custom color, and font size.
+                Personalize your invoices with a logo, custom colors, and font sizes. See a live preview below.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-               <FormField
-                control={form.control}
-                name="invoiceLogo"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Invoice Logo</FormLabel>
-                    <FormControl>
-                      <div className="flex items-center gap-4">
-                        {field.value && <Image src={field.value} alt="Invoice logo preview" width={64} height={64} className="rounded-md object-contain border p-1" />}
-                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
-                          {field.value ? "Change Logo" : "Upload Logo"}
-                        </Button>
-                        <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/*" className="hidden"/>
-                      </div>
-                    </FormControl>
-                    <FormDescription>Upload your company logo. Recommended size: 200x200px.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="invoicePrimaryColor"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Primary Color</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input type="text" placeholder="#000000" {...field} />
-                          <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
-                           <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+              <div className="space-y-6">
                  <FormField
                   control={form.control}
-                  name="invoiceBackgroundColor"
+                  name="invoiceLogo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Background Color</FormLabel>
+                      <FormLabel>Invoice Logo</FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <Input type="text" placeholder="#ffffff" {...field} />
-                          <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
-                           <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
+                        <div className="flex items-center gap-4">
+                          {field.value && <Image src={field.value} alt="Invoice logo preview" width={64} height={64} className="rounded-md object-contain border p-1" />}
+                          <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                            {field.value ? "Change Logo" : "Upload Logo"}
+                          </Button>
+                          <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/*" className="hidden"/>
                         </div>
                       </FormControl>
+                      <FormDescription>Upload your company logo. Recommended size: 200x200px.</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <FormField
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
                     control={form.control}
-                    name="invoiceHeaderFontSize"
+                    name="invoicePrimaryColor"
                     render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Header Font Size (px)</FormLabel>
+                      <FormItem>
+                        <FormLabel>Primary Color</FormLabel>
                         <FormControl>
-                            <Input type="number" placeholder="24" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
+                          <div className="relative">
+                            <Input type="text" placeholder="#000000" {...field} />
+                            <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
+                             <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
+                          </div>
                         </FormControl>
                         <FormMessage />
-                        </FormItem>
+                      </FormItem>
                     )}
-                    />
-                <FormField
-                  control={form.control}
-                  name="invoiceBodyFontSize"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Body Font Size (px)</FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="14" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="invoiceTotalFontSize"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Total Font Size (px)</FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="18" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  />
+                   <FormField
+                    control={form.control}
+                    name="invoiceBackgroundColor"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Background Color</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Input type="text" placeholder="#ffffff" {...field} />
+                            <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
+                             <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                      control={form.control}
+                      name="invoiceHeaderFontSize"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Header Font Size (px)</FormLabel>
+                          <FormControl>
+                              <Input type="number" placeholder="24" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                  <FormField
+                    control={form.control}
+                    name="invoiceBodyFontSize"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Body Font Size (px)</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="14" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="invoiceTotalFontSize"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Total Font Size (px)</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="18" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+              <div className="scale-[0.9] origin-top-left border rounded-lg p-4 bg-muted/20">
+                <InvoicePreview />
               </div>
             </CardContent>
           </Card>
