@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { BarChart, PieChart as PieIcon, TrendingUp, ShoppingBag, DollarSign, Package } from "lucide-react"
+import { PieChart as PieIcon, TrendingUp, ShoppingBag, DollarSign, Package, Receipt } from "lucide-react"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { format, startOfDay, endOfDay, subDays } from 'date-fns';
 import { formatCurrency } from "@/lib/utils";
