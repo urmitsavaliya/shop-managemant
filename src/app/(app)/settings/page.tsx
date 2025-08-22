@@ -11,6 +11,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -188,10 +189,11 @@ export default function SettingsPage() {
                   name="taxRate"
                   render={({ field }) => (
                       <FormItem>
-                      <FormLabel>Tax Rate (%)</FormLabel>
+                      <FormLabel>Default Tax Rate (%)</FormLabel>
                       <FormControl>
                           <Input type="number" placeholder="8.25" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
                       </FormControl>
+                       <FormDescription>This can be overridden during billing.</FormDescription>
                       <FormMessage />
                       </FormItem>
                   )}
@@ -214,6 +216,9 @@ export default function SettingsPage() {
                 )}
               />
             </CardContent>
+            <CardFooter className="border-t px-6 py-4">
+                <Button type="submit">Save</Button>
+            </CardFooter>
           </Card>
           
           <Card>
@@ -477,3 +482,5 @@ export default function SettingsPage() {
     </div>
   )
 }
+
+    
