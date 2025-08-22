@@ -93,7 +93,10 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (appSettings) {
-      form.reset(appSettings);
+      form.reset({
+        ...appSettings,
+        appLockPin: appSettings.appLockPin ?? '', // Ensure value is not undefined
+      });
     }
   }, [appSettings, form]);
 
