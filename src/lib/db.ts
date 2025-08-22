@@ -1,3 +1,4 @@
+
 import Dexie, { type Table } from 'dexie';
 import type { Shop, Product, Bill, BillItem, User, AppSettings } from './schemas';
 
