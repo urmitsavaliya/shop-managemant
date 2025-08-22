@@ -52,6 +52,7 @@ export default function BillingPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [discount, setDiscount] = useState(0);
+  const [taxRate, setTaxRate] = useState(0);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -59,8 +60,13 @@ export default function BillingPage() {
 
 
   const settings = useLiveQuery(() => db.settings.get('app'), []);
-  const taxRate = settings?.taxRate ?? 0;
   const currency = settings?.currency ?? 'USD';
+
+  useEffect(() => {
+    if (settings?.taxRate) {
+      setTaxRate(settings.taxRate);
+    }
+  }, [settings?.taxRate]);
 
   const products = useLiveQuery(
     () => {
@@ -122,7 +128,6 @@ export default function BillingPage() {
         const billId = await db.transaction('rw', db.bills, db.billItems, db.products, async () => {
             const billNumber = await generateBillNumber(currentShopId);
             
-            // 1. Check stock and prepare updates
             const productIds = cart.map(item => item.id!);
             const productsInDb = await db.products.where('id').anyOf(productIds).toArray();
             const productUpdates: { key: string, changes: { quantity: number } }[] = [];
@@ -138,7 +143,6 @@ export default function BillingPage() {
                 });
             }
 
-            // 2. Create the bill
             const newBill = {
                 id: billNumber,
                 shopId: currentShopId,
@@ -150,11 +154,11 @@ export default function BillingPage() {
                 subtotal: subtotal,
                 discount: discountAmount,
                 tax: taxAmount,
+                taxRate: taxRate,
                 total: grandTotal,
             };
             await db.bills.add(newBill);
 
-            // 3. Create bill items
             const billItems = cart.map(item => ({
                 id: crypto.randomUUID(),
                 billId: newBill.id,
@@ -166,7 +170,6 @@ export default function BillingPage() {
             }));
             await db.billItems.bulkAdd(billItems);
 
-            // 4. Apply stock updates
             await db.products.bulkUpdate(productUpdates);
 
             return newBill.id;
@@ -335,8 +338,21 @@ export default function BillingPage() {
                   <span>Discount Amount</span>
                   <span>-{formatCurrency(discountAmount, currency)}</span>
               </div>
-              <div className="flex justify-between">
-                <span>Tax ({taxRate}%)</span>
+              <div className="flex items-center justify-between">
+                <span>Tax</span>
+                 <div className="flex items-center gap-2 w-24">
+                  <Input
+                    type="number"
+                    value={taxRate}
+                    onChange={(e) => setTaxRate(Math.max(0, Math.min(100, Number(e.target.value))))}
+                    className="w-full text-right h-8"
+                    placeholder="0"
+                  />
+                  <Percent className="h-4 w-4 text-muted-foreground" />
+                </div>
+              </div>
+               <div className="flex justify-between">
+                <span>Tax Amount</span>
                 <span>{formatCurrency(taxAmount, currency)}</span>
               </div>
               <hr/>

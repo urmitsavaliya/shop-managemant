@@ -38,6 +38,7 @@ export const BillSchema = z.object({
   subtotal: z.number(),
   discount: z.number().default(0),
   tax: z.number().default(0),
+  taxRate: z.number().default(0),
   total: z.number(),
 });
 export type Bill = z.infer<typeof BillSchema>;

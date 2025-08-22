@@ -77,7 +77,6 @@ export default function BillDetailsPage() {
   const handleShare = async () => {
     if (!bill || !billItems || !shop) return;
     
-    // Modern Share API for PDF
     if (navigator.share && navigator.canShare) {
       toast.info("Generating PDF for sharing...");
       const pdfBlob = await generatePdfBlob();
@@ -95,13 +94,11 @@ export default function BillDetailsPage() {
             await navigator.share(shareData);
             toast.success("Bill shared successfully!");
           } catch (err) {
-            // Silently fail if user cancels share dialog
           }
           return;
       }
     }
     
-    // Fallback to WhatsApp text message
     toast.info("Opening WhatsApp to share bill details.");
     let message = `*Invoice from ${shop.name}*\n\n`;
     message += `Bill No: ${bill.id}\n`;
@@ -114,7 +111,7 @@ export default function BillDetailsPage() {
     if (bill.discount > 0) {
       message += `*Discount:* -${formatCurrency(bill.discount, settings?.currency)}\n`;
     }
-    message += `*Tax:* ${formatCurrency(bill.tax, settings?.currency)}\n`;
+    message += `*Tax (${bill.taxRate}%):* ${formatCurrency(bill.tax, settings?.currency)}\n`;
     message += `*Total:* *${formatCurrency(bill.total, settings?.currency)}*\n\n`;
     message += `Thank you for your business!`;
 
@@ -320,7 +317,7 @@ export default function BillDetailsPage() {
                                 </div>
                             )}
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Tax</span>
+                                <span className="text-muted-foreground">Tax ({bill.taxRate}%)</span>
                                 <span>{formatCurrency(bill.tax, settings?.currency)}</span>
                             </div>
                             <hr className="my-2 border-dashed"/>
