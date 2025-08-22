@@ -10,7 +10,7 @@ import { ShopSwitcher } from "@/components/app/shop-switcher";
 import { BottomNav } from "@/components/app/bottom-nav";
 import { MainNav } from "@/components/app/main-nav";
 import { Button } from "@/components/ui/button";
-import { AppLockProvider } from "@/components/app-lock-provider";
+import { AppLockProvider } from "@/components/app/app-lock-provider";
 
 export default function AppLayout({ children }: PropsWithChildren) {
   return (
