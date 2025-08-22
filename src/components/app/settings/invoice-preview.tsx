@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatCurrency } from "@/lib/utils"
+import { formatCurrency, getContrastingTextColor } from "@/lib/utils"
 
 export function InvoicePreview() {
   const form = useFormContext<z.infer<typeof SettingsSchema>>()
@@ -28,7 +28,6 @@ export function InvoicePreview() {
   const {
     invoicePrimaryColor = '#000000',
     invoiceBackgroundColor = '#ffffff',
-    invoiceTextColor = '#000000',
     invoiceHeaderFontSize = 24,
     invoiceBodyFontSize = 14,
     invoiceTotalFontSize = 18,
@@ -37,6 +36,8 @@ export function InvoicePreview() {
     invoiceLogoHeight = 100,
     currency = 'USD'
    } = watchedValues;
+
+   const invoiceTextColor = getContrastingTextColor(invoiceBackgroundColor);
 
   const mockBill = {
     id: "20250821-0001",
@@ -76,7 +77,7 @@ export function InvoicePreview() {
                 border: 1px solid #e2e8f0;
             }
              .invoice-preview-card, .invoice-preview-card * {
-                color: var(--invoice-text-color);
+                color: inherit;
              }
              .invoice-preview-card .invoice-primary-text {
                 color: var(--invoice-primary-color);
@@ -95,21 +96,29 @@ export function InvoicePreview() {
             }
             .invoice-preview-card .invoice-table-header {
                 background-color: transparent;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid var(--invoice-primary-color);
             }
             .invoice-preview-card .invoice-table-header th {
                 color: var(--invoice-text-color);
                 font-weight: bold;
             }
             .invoice-preview-card .text-muted-foreground {
-                color: var(--invoice-text-color) !important;
+                color: inherit !important;
                 opacity: 0.8;
             }
             .invoice-preview-card .invoice-footer {
                 background-color: var(--invoice-background-color);
-                border-top: 1px solid #e2e8f0;
-                color: var(--invoice-text-color);
+                border-top: 1px solid var(--invoice-primary-color);
+                color: inherit;
                 opacity: 0.8;
+            }
+             .invoice-preview-card .invoice-card-header,
+            .invoice-preview-card .invoice-table-header th,
+            .invoice-preview-card .invoice-footer {
+                border-color: var(--invoice-primary-color);
+            }
+            .invoice-preview-card .invoice-header, .invoice-preview-card .invoice-total, .invoice-preview-card th {
+                color: var(--invoice-text-color) !important;
             }
         `}</style>
          <Card className="shadow-none border-none invoice-preview-card">
@@ -199,5 +208,3 @@ export function InvoicePreview() {
     </div>
   )
 }
-
-    

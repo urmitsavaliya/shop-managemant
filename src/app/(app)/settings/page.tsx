@@ -31,13 +31,15 @@ import { ExportDataButton } from "@/components/app/export-data-button"
 import Image from "next/image"
 import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { getContrastingTextColor } from "@/lib/utils"
 
 const invoiceThemes = [
-    { name: 'Default', primary: '#000000', background: '#ffffff', text: '#000000' },
-    { name: 'Ocean', primary: '#0077b6', background: '#f0f8ff', text: '#00507a' },
-    { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7', text: '#1b4332' },
-    { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7', text: '#b55256' },
-    { name: 'Charcoal', primary: '#343a40', background: '#f8f9fa', text: '#212529' },
+    { name: 'Default', primary: '#000000', background: '#ffffff' },
+    { name: 'Ocean', primary: '#0077b6', background: '#f0f8ff' },
+    { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7' },
+    { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7' },
+    { name: 'Charcoal', primary: '#343a40', background: '#f8f9fa' },
+    { name: 'Midnight', primary: '#ffffff', background: '#000000' },
 ]
 
 const currencies = [
@@ -87,7 +89,11 @@ export default function SettingsPage() {
 
   async function onSubmit(values: z.infer<typeof SettingsSchema>) {
     try {
-      await db.settings.put(values, 'app');
+      // Auto-set text color for contrast
+      const textColor = getContrastingTextColor(values.invoiceBackgroundColor ?? '#ffffff');
+      const valuesToSave = { ...values, invoiceTextColor: textColor };
+      
+      await db.settings.put(valuesToSave, 'app');
       toast.success("Settings saved successfully!");
     } catch(e) {
       console.error(e);
@@ -106,11 +112,22 @@ export default function SettingsPage() {
     }
   };
   
-  const applyTheme = (theme: { primary: string; background: string; text: string }) => {
+  const applyTheme = (theme: { primary: string; background: string; }) => {
     form.setValue('invoicePrimaryColor', theme.primary);
     form.setValue('invoiceBackgroundColor', theme.background);
-    form.setValue('invoiceTextColor', theme.text);
+    const textColor = getContrastingTextColor(theme.background);
+    form.setValue('invoiceTextColor', textColor);
   };
+  
+  useEffect(() => {
+      const subscription = form.watch((value, { name }) => {
+        if (name === 'invoiceBackgroundColor') {
+          const newTextColor = getContrastingTextColor(value.invoiceBackgroundColor ?? '#ffffff');
+          form.setValue('invoiceTextColor', newTextColor);
+        }
+      });
+      return () => subscription.unsubscribe();
+  }, [form]);
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">
@@ -181,7 +198,7 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-12">
-              <div className="space-y-6">
+               <div className="space-y-6">
                  <FormField
                   control={form.control}
                   name="invoiceLogo"
@@ -238,13 +255,13 @@ export default function SettingsPage() {
                             <button type="button" key={theme.name} onClick={() => applyTheme(theme)} className="rounded-md border-2 border-transparent focus:border-ring focus:outline-none">
                                 <div className="flex items-center gap-2 p-2 rounded-md border" style={{backgroundColor: theme.background}}>
                                     <div className="h-5 w-5 rounded-full" style={{backgroundColor: theme.primary}}></div>
-                                    <span className="text-sm" style={{color: theme.text}}>{theme.name}</span>
+                                    <span className="text-sm" style={{color: getContrastingTextColor(theme.background)}}>{theme.name}</span>
                                 </div>
                             </button>
                         ))}
                      </div>
                  </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="invoicePrimaryColor"
@@ -267,27 +284,10 @@ export default function SettingsPage() {
                     name="invoiceBackgroundColor"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Background</FormLabel>
+                        <FormLabel>Background Color</FormLabel>
                         <FormControl>
                           <div className="relative flex items-center">
                             <Input type="text" placeholder="#ffffff" {...field} className="pr-12"/>
-                            <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
-                             <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                   <FormField
-                    control={form.control}
-                    name="invoiceTextColor"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Text Color</FormLabel>
-                        <FormControl>
-                          <div className="relative flex items-center">
-                            <Input type="text" placeholder="#000000" {...field} className="pr-12"/>
                             <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
                              <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
                           </div>
@@ -366,5 +366,3 @@ export default function SettingsPage() {
     </div>
   )
 }
-
-    

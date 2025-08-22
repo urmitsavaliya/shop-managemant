@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Printer, Download, MessageSquare, ArrowLeft } from "lucide-react"
-import { formatCurrency } from "@/lib/utils"
+import { formatCurrency, getContrastingTextColor } from "@/lib/utils"
 import { format } from 'date-fns';
 import { toast } from "sonner"
 import jsPDF from "jspdf";
@@ -56,7 +56,7 @@ export default function BillDetailsPage() {
     input.style.maxWidth = '1024px';
     
     try {
-      const canvas = await html2canvas(input, { scale: 2 }); // Reduced scale to lower file size
+      const canvas = await html2canvas(input, { scale: 2 });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -146,7 +146,6 @@ export default function BillDetailsPage() {
   const { 
     invoicePrimaryColor = '#000000',
     invoiceBackgroundColor = '#ffffff',
-    invoiceTextColor = '#000000',
     invoiceHeaderFontSize = 24,
     invoiceBodyFontSize = 14,
     invoiceTotalFontSize = 18,
@@ -154,6 +153,8 @@ export default function BillDetailsPage() {
     invoiceLogoWidth = 100,
     invoiceLogoHeight = 100,
    } = settings;
+   
+   const invoiceTextColor = getContrastingTextColor(invoiceBackgroundColor);
 
   return (
     <>
@@ -173,7 +174,7 @@ export default function BillDetailsPage() {
             border: 1px solid #e2e8f0;
         }
         #print-section * {
-            color: var(--invoice-text-color);
+            color: inherit;
             font-family: Arial, Helvetica, sans-serif;
         }
         #print-section .invoice-primary-text {
@@ -193,21 +194,29 @@ export default function BillDetailsPage() {
         }
         #print-section .invoice-table-header {
              background-color: transparent;
-             border-bottom: 1px solid #e2e8f0;
+             border-bottom: 1px solid var(--invoice-primary-color);
         }
         #print-section .invoice-table-header th {
             color: var(--invoice-text-color);
             font-weight: bold;
         }
         #print-section .text-muted-foreground {
-          color: var(--invoice-text-color) !important;
+          color: inherit !important;
           opacity: 0.8;
         }
         #print-section .invoice-footer {
             background-color: var(--invoice-background-color);
             border-top: 1px solid #e2e8f0;
-            color: var(--invoice-text-color);
+            color: inherit;
             opacity: 0.8;
+        }
+        #print-section .invoice-card-header,
+        #print-section .invoice-table-header th,
+        #print-section .invoice-footer {
+            border-color: var(--invoice-primary-color);
+        }
+        #print-section .invoice-header, #print-section .invoice-total, #print-section th {
+            color: var(--invoice-text-color) !important;
         }
         @media print {
             body * {
@@ -328,5 +337,3 @@ export default function BillDetailsPage() {
     </>
   )
 }
-
-    
