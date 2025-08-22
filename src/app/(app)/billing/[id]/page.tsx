@@ -43,10 +43,67 @@ export default function BillDetailsPage() {
   const handlePrint = () => {
     window.print();
   }
+  
+  const generatePdfBlob = async (): Promise<Blob | null> => {
+    const input = document.getElementById('print-section');
+    if (!input || !bill) {
+        toast.error("Could not find bill element to generate PDF.");
+        return null;
+    }
 
-  const handleShare = () => {
+    const originalWidth = input.style.width;
+    const originalMaxWidth = input.style.maxWidth;
+    input.style.width = '100%';
+    input.style.maxWidth = '1024px';
+    
+    try {
+      const canvas = await html2canvas(input, { scale: 2 }); // Reduced scale to lower file size
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      return pdf.output('blob');
+    } catch(err) {
+      console.error("Error generating PDF", err);
+      toast.error("Failed to generate PDF.");
+      return null;
+    } finally {
+       input.style.width = originalWidth;
+       input.style.maxWidth = originalMaxWidth;
+    }
+  };
+
+
+  const handleShare = async () => {
     if (!bill || !billItems || !shop) return;
     
+    // Modern Share API for PDF
+    if (navigator.share && navigator.canShare) {
+      toast.info("Generating PDF for sharing...");
+      const pdfBlob = await generatePdfBlob();
+      if(!pdfBlob) return;
+      
+      const pdfFile = new File([pdfBlob], `invoice-${bill.id}.pdf`, { type: 'application/pdf' });
+      const shareData = {
+        files: [pdfFile],
+        title: `Invoice from ${shop.name}`,
+        text: `Here is the invoice #${bill.id} from ${shop.name}.`,
+      };
+
+      if (navigator.canShare(shareData)) {
+          try {
+            await navigator.share(shareData);
+            toast.success("Bill shared successfully!");
+          } catch (err) {
+            // Silently fail if user cancels share dialog
+          }
+          return;
+      }
+    }
+    
+    // Fallback to WhatsApp text message
+    toast.info("Opening WhatsApp to share bill details.");
     let message = `*Invoice from ${shop.name}*\n\n`;
     message += `Bill No: ${bill.id}\n`;
     message += `Date: ${format(new Date(bill.dateISO), 'PPP')}\n\n`;
@@ -64,38 +121,21 @@ export default function BillDetailsPage() {
 
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
-    toast.info("Opening WhatsApp to share bill.");
   }
   
   const handleDownloadPdf = async () => {
-    const input = document.getElementById('print-section');
-    if (!input || !bill) {
-        toast.error("Could not find bill element to download.");
-        return;
-    }
-
     toast.info("Generating PDF...");
-
-    const originalWidth = input.style.width;
-    const originalMaxWidth = input.style.maxWidth;
-    input.style.width = '100%';
-    input.style.maxWidth = '1024px';
-    
-    try {
-      const canvas = await html2canvas(input, { scale: 5 });
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`invoice-${bill.id}.pdf`);
-      toast.success("PDF downloaded successfully!");
-    } catch(err) {
-      console.error("Error generating PDF", err);
-      toast.error("Failed to generate PDF.");
-    } finally {
-       input.style.width = originalWidth;
-       input.style.maxWidth = originalMaxWidth;
+    const pdfBlob = await generatePdfBlob();
+    if (pdfBlob) {
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `invoice-${bill!.id}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast.success("PDF downloaded successfully!");
     }
   }
 
@@ -152,7 +192,7 @@ export default function BillDetailsPage() {
             color: #ffffff;
         }
          #print-section .invoice-card-header .text-muted-foreground {
-            color: #ffffff;
+            color: #ffffff !important;
             opacity: 0.8;
         }
         #print-section .invoice-table-header {
@@ -162,7 +202,7 @@ export default function BillDetailsPage() {
             color: #ffffff;
         }
         #print-section .text-muted-foreground {
-          color: var(--invoice-text-color);
+          color: var(--invoice-text-color) !important;
           opacity: 0.7;
         }
 
