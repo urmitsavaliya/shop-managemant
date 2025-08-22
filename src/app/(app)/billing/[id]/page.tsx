@@ -107,6 +107,7 @@ export default function BillDetailsPage() {
   const { 
     invoicePrimaryColor = '#000000',
     invoiceBackgroundColor = '#ffffff',
+    invoiceTextColor = '#000000',
     invoiceHeaderFontSize = 24,
     invoiceBodyFontSize = 14,
     invoiceTotalFontSize = 18,
@@ -121,6 +122,7 @@ export default function BillDetailsPage() {
         :root {
             --invoice-primary-color: ${invoicePrimaryColor};
             --invoice-background-color: ${invoiceBackgroundColor};
+            --invoice-text-color: ${invoiceTextColor};
             --invoice-header-font-size: ${invoiceHeaderFontSize}px;
             --invoice-body-font-size: ${invoiceBodyFontSize}px;
             --invoice-total-font-size: ${invoiceTotalFontSize}px;
@@ -128,6 +130,7 @@ export default function BillDetailsPage() {
         #print-section {
             font-size: var(--invoice-body-font-size);
             background-color: var(--invoice-background-color);
+            color: var(--invoice-text-color);
         }
         #print-section .invoice-primary-text {
             color: var(--invoice-primary-color);
@@ -152,6 +155,11 @@ export default function BillDetailsPage() {
         #print-section .invoice-table-header th {
             color: #ffffff;
         }
+        #print-section .text-muted-foreground {
+          color: var(--invoice-text-color);
+          opacity: 0.7;
+        }
+
 
         @media print {
             body * {
@@ -200,7 +208,7 @@ export default function BillDetailsPage() {
                         <CardTitle className="invoice-header">Invoice</CardTitle>
                         <CardDescription className="text-white/90">#{bill.id}</CardDescription>
                         <p className="text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
-                         {bill.customerName && <p className="text-muted-foreground mt-2">To: {bill.customerName}</p>}
+                         <p className="text-muted-foreground mt-2">To: {bill.customerName}</p>
                     </div>
                 </div>
             </CardHeader>
@@ -245,7 +253,7 @@ export default function BillDetailsPage() {
                                 <span>{formatCurrency(bill.tax, settings?.currency)}</span>
                             </div>
                             <hr className="my-2"/>
-                            <div className="flex justify-between font-bold invoice-primary-text invoice-total">
+                            <div className="flex justify-between font-bold invoice-total">
                                 <span>Total</span>
                                 <span>{formatCurrency(bill.total, settings?.currency)}</span>
                             </div>

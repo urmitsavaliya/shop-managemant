@@ -66,6 +66,7 @@ export const SettingsSchema = z.object({
   invoiceLogo: z.string().optional(),
   invoicePrimaryColor: z.string().optional(),
   invoiceBackgroundColor: z.string().optional(),
+  invoiceTextColor: z.string().optional(),
   invoiceHeaderFontSize: z.number().optional(),
   invoiceBodyFontSize: z.number().optional(),
   invoiceTotalFontSize: z.number().optional(),

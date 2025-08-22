@@ -35,6 +35,7 @@ db.on('populate', async () => {
         invoiceLogo: '',
         invoicePrimaryColor: '#000000',
         invoiceBackgroundColor: '#ffffff',
+        invoiceTextColor: '#000000',
         invoiceHeaderFontSize: 24,
         invoiceBodyFontSize: 14,
         invoiceTotalFontSize: 18,

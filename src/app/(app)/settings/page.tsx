@@ -32,11 +32,11 @@ import Image from "next/image"
 import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 
 const invoiceThemes = [
-    { name: 'Default', primary: '#000000', background: '#ffffff' },
-    { name: 'Ocean', primary: '#0077b6', background: '#f0f8ff' },
-    { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7' },
-    { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7' },
-    { name: 'Charcoal', primary: '#343a40', background: '#f8f9fa' },
+    { name: 'Default', primary: '#000000', background: '#ffffff', text: '#000000' },
+    { name: 'Ocean', primary: '#0077b6', background: '#f0f8ff', text: '#00507a' },
+    { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7', text: '#1b4332' },
+    { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7', text: '#b55256' },
+    { name: 'Charcoal', primary: '#343a40', background: '#f8f9fa', text: '#212529' },
 ]
 
 export default function SettingsPage() {
@@ -54,6 +54,7 @@ export default function SettingsPage() {
         invoiceLogo: '',
         invoicePrimaryColor: '#000000',
         invoiceBackgroundColor: '#ffffff',
+        invoiceTextColor: '#000000',
         invoiceHeaderFontSize: 24,
         invoiceBodyFontSize: 14,
         invoiceTotalFontSize: 18,
@@ -89,9 +90,10 @@ export default function SettingsPage() {
     }
   };
   
-  const applyTheme = (theme: { primary: string; background: string }) => {
+  const applyTheme = (theme: { primary: string; background: string; text: string }) => {
     form.setValue('invoicePrimaryColor', theme.primary);
     form.setValue('invoiceBackgroundColor', theme.background);
+    form.setValue('invoiceTextColor', theme.text);
   };
 
   return (
@@ -216,13 +218,13 @@ export default function SettingsPage() {
                             <button type="button" key={theme.name} onClick={() => applyTheme(theme)} className="rounded-md border-2 border-transparent focus:border-ring focus:outline-none">
                                 <div className="flex items-center gap-2 p-2 rounded-md border" style={{backgroundColor: theme.background}}>
                                     <div className="h-5 w-5 rounded-full" style={{backgroundColor: theme.primary}}></div>
-                                    <span className="text-sm" style={{color: theme.primary}}>{theme.name}</span>
+                                    <span className="text-sm" style={{color: theme.text}}>{theme.name}</span>
                                 </div>
                             </button>
                         ))}
                      </div>
                  </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <FormField
                     control={form.control}
                     name="invoicePrimaryColor"
@@ -245,10 +247,27 @@ export default function SettingsPage() {
                     name="invoiceBackgroundColor"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Background Color</FormLabel>
+                        <FormLabel>Background</FormLabel>
                         <FormControl>
                           <div className="relative flex items-center">
                             <Input type="text" placeholder="#ffffff" {...field} className="pr-12"/>
+                            <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
+                             <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="invoiceTextColor"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Text Color</FormLabel>
+                        <FormControl>
+                          <div className="relative flex items-center">
+                            <Input type="text" placeholder="#000000" {...field} className="pr-12"/>
                             <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
                              <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
                           </div>
@@ -325,5 +344,3 @@ export default function SettingsPage() {
     </div>
   )
 }
-
-    
