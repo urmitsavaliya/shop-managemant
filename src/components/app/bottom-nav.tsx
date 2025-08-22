@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/shops", label: "Shops", icon: Store },
-  { href: "/products", label: "Products", icon: Package },
+  { href: "/products", label: "Inventory", icon: Package },
   { href: "/billing/list", label: "Billing", icon: CreditCard },
   { href: "/reports", label: "Reports", icon: LineChart },
 ];
@@ -31,7 +32,7 @@ export function BottomNav() {
             href={href}
             className={cn(
               "flex flex-col items-center justify-center gap-1 text-muted-foreground transition-all hover:text-primary",
-              { "text-primary": pathname.startsWith(href) }
+              (pathname === href || (href !== '/dashboard' && pathname.startsWith(href))) ? "text-primary" : ""
             )}
           >
             <Icon className="h-5 w-5" />

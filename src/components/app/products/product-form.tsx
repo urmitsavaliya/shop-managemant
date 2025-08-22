@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -18,11 +19,14 @@ import { db } from "@/lib/db"
 import { ProductSchema, type Product } from "@/lib/schemas"
 import { useToast } from "@/hooks/use-toast"
 import { useAppStore } from "@/store/app"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 interface ProductFormProps {
   product?: Product;
   onClose: () => void;
 }
+
+const categories = ["Apparel", "Accessories", "Electronics", "Home Goods", "Books", "Other"];
 
 export function ProductForm({ product, onClose }: ProductFormProps) {
   const { toast } = useToast();
@@ -39,6 +43,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
       price: 0,
       quantity: 0,
       category: "",
+      brand: "",
       sku: "",
       barcode: "",
     },
@@ -119,19 +124,43 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
             )}
             />
         </div>
-        <FormField
-          control={form.control}
-          name="category"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Category</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g. Apparel" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+         <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Category</FormLabel>
+                   <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {categories.map(c => (
+                              <SelectItem key={c} value={c}>{c}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="brand"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sub-Category / Brand</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Nike" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
         <div className="grid grid-cols-2 gap-4">
             <FormField
             control={form.control}

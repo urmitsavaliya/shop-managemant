@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 export const ShopSchema = z.object({
@@ -16,6 +17,7 @@ export const ProductSchema = z.object({
   price: z.number().min(0, "Price must be a positive number"),
   quantity: z.number().int("Quantity must be an integer"),
   category: z.string().optional(),
+  brand: z.string().optional(),
   sku: z.string().optional(),
   barcode: z.string().optional(),
   createdAt: z.string().optional(),

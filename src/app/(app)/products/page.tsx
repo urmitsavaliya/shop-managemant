@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { PlusCircle, MoreHorizontal, Edit, Trash2, Upload, Download, Search } from "lucide-react"
+import { PlusCircle, MoreHorizontal, Edit, Trash2, FileUp, FileDown, Search } from "lucide-react"
 import {
   Table,
   TableBody,
@@ -149,7 +149,7 @@ export default function ProductsPage() {
         <CardHeader>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <CardTitle>Products</CardTitle>
+              <CardTitle>Inventory</CardTitle>
               <CardDescription>Manage your products and inventory.</CardDescription>
             </div>
             <div className="flex-1">
@@ -167,11 +167,11 @@ export default function ProductsPage() {
             <div className="flex gap-2">
                <input type="file" id="csv-import" accept=".csv" onChange={handleImport} className="hidden" />
                <Button size="sm" variant="outline" onClick={() => document.getElementById('csv-import')?.click()}>
-                <Upload className="h-3.5 w-3.5" />
+                <FileUp className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap ml-1">Import</span>
                </Button>
                <Button size="sm" variant="outline" onClick={handleExport}>
-                <Download className="h-3.5 w-3.5" />
+                <FileDown className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap ml-1">Export</span>
                </Button>
               <Button size="sm" className="gap-1" onClick={handleAdd}>
@@ -197,6 +197,7 @@ export default function ProductsPage() {
                   </TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Category</TableHead>
+                  <TableHead>Brand</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Stock</TableHead>
                   <TableHead>
@@ -219,6 +220,7 @@ export default function ProductsPage() {
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>{product.category}</TableCell>
+                    <TableCell>{product.brand}</TableCell>
                     <TableCell>{formatCurrency(product.price, currency)}</TableCell>
                     <TableCell>
                       {product.quantity <= lowStockThreshold ? (
