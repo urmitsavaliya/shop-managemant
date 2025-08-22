@@ -37,6 +37,7 @@ import { Switch } from "@/components/ui/switch"
 import { useTheme } from "next-themes"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Link from "next/link"
+import { ColorPicker } from "@/components/ui/color-picker"
 
 const invoiceThemes = [
     { name: 'Default', primary: '#0D6EFF', background: '#ffffff' },
@@ -396,11 +397,10 @@ export default function SettingsPage() {
                       <FormItem>
                         <FormLabel>Primary Color</FormLabel>
                         <FormControl>
-                          <div className="relative flex items-center">
-                            <Input type="text" placeholder="#0D6EFF" {...field} className="pr-12"/>
-                            <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
-                             <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
-                          </div>
+                           <ColorPicker 
+                             color={field.value ?? ''}
+                             onChange={field.onChange}
+                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -413,11 +413,10 @@ export default function SettingsPage() {
                       <FormItem>
                         <FormLabel>Background Color</FormLabel>
                         <FormControl>
-                          <div className="relative flex items-center">
-                            <Input type="text" placeholder="#ffffff" {...field} className="pr-12"/>
-                            <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
-                             <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
-                          </div>
+                            <ColorPicker 
+                             color={field.value ?? ''}
+                             onChange={field.onChange}
+                           />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -482,5 +481,3 @@ export default function SettingsPage() {
     </div>
   )
 }
-
-    
