@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useLiveQuery } from "dexie-react-hooks";
@@ -27,6 +28,9 @@ export default function DashboardPage() {
   
   const todayStart = startOfDay(new Date());
   const thirtyDaysAgo = startOfDay(subDays(new Date(), 30));
+
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const currency = settings?.currency ?? 'USD';
 
   const bills = useLiveQuery(() => {
     if (!currentShopId) return [];
@@ -89,7 +93,7 @@ export default function DashboardPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(kpis.totalSales)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(kpis.totalSales, currency)}</div>
             <p className="text-xs text-muted-foreground">
               Based on {bills?.length ?? 0} bills
             </p>
@@ -103,7 +107,7 @@ export default function DashboardPage() {
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(kpis.avgBillValue)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(kpis.avgBillValue, currency)}</div>
              <p className="text-xs text-muted-foreground">
               From the last 30 days
             </p>
@@ -147,13 +151,13 @@ export default function DashboardPage() {
               <LineChart data={dailySalesData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
-                <YAxis tickFormatter={(value) => formatCurrency(value as number, "USD", true)} />
+                <YAxis tickFormatter={(value) => formatCurrency(value as number, currency, true)} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'hsl(var(--background))',
                     borderColor: 'hsl(var(--border))'
                   }}
-                  formatter={(value) => formatCurrency(value as number)}
+                  formatter={(value) => formatCurrency(value as number, currency)}
                 />
                 <Legend />
                 <Line dataKey="sales" fill="hsl(var(--primary))" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />

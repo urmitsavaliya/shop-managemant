@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo } from "react"
@@ -57,6 +58,7 @@ import { useAppStore } from "@/store/app"
 import { useToast } from "@/hooks/use-toast"
 import { ProductForm } from "@/components/app/products/product-form"
 import { saveAs } from "file-saver"
+import { formatCurrency } from "@/lib/utils";
 
 export default function ProductsPage() {
   const { toast } = useToast();
@@ -65,6 +67,9 @@ export default function ProductsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | undefined>(undefined);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const currency = settings?.currency ?? 'USD';
 
   const products = useLiveQuery(
     () => {
@@ -214,7 +219,7 @@ export default function ProductsPage() {
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>{product.category}</TableCell>
-                    <TableCell>${product.price.toFixed(2)}</TableCell>
+                    <TableCell>{formatCurrency(product.price, currency)}</TableCell>
                     <TableCell>
                       {product.quantity <= lowStockThreshold ? (
                         <Badge variant="destructive">Low Stock ({product.quantity})</Badge>

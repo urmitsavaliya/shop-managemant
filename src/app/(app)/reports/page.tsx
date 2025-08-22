@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useMemo, useState } from "react";
@@ -26,6 +27,9 @@ export default function ReportsPage() {
   
   const todayStart = startOfDay(new Date());
   const thirtyDaysAgo = startOfDay(subDays(new Date(), 30));
+
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const currency = settings?.currency ?? 'USD';
 
   const bills = useLiveQuery(() => {
     if (!currentShopId) return [];
@@ -132,7 +136,7 @@ export default function ReportsPage() {
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{formatCurrency(kpis.totalSales)}</div>
+                <div className="text-2xl font-bold">{formatCurrency(kpis.totalSales, currency)}</div>
             </CardContent>
         </Card>
          <Card>
@@ -150,7 +154,7 @@ export default function ReportsPage() {
                 <Receipt className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{formatCurrency(kpis.avgBillValue)}</div>
+                <div className="text-2xl font-bold">{formatCurrency(kpis.avgBillValue, currency)}</div>
             </CardContent>
         </Card>
         <Card>
@@ -175,8 +179,8 @@ export default function ReportsPage() {
                 <LineChart data={dailySalesData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
-                  <YAxis tickFormatter={(value) => formatCurrency(value as number, "USD", true)} />
-                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number)}/>
+                  <YAxis tickFormatter={(value) => formatCurrency(value as number, currency, true)} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number, currency)}/>
                   <Legend />
                   <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
                 </LineChart>
@@ -198,7 +202,7 @@ export default function ReportsPage() {
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number)} />
+                  <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number, currency)} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>

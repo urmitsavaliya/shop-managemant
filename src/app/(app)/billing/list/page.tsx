@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react";
@@ -35,6 +36,9 @@ export default function BillListPage() {
   const { currentShopId } = useAppStore();
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
+  const currency = settings?.currency ?? 'USD';
 
   const { bills, totalBills } = useLiveQuery(async () => {
     if (!currentShopId) return { bills: [], totalBills: 0 };
@@ -117,7 +121,7 @@ export default function BillListPage() {
                 <TableCell className="font-mono">{bill.id}</TableCell>
                 <TableCell>{format(new Date(bill.dateISO), 'PPp')}</TableCell>
                 <TableCell>{bill.customerName || "N/A"}</TableCell>
-                <TableCell className="text-right">{formatCurrency(bill.total)}</TableCell>
+                <TableCell className="text-right">{formatCurrency(bill.total, currency)}</TableCell>
                 <TableCell>
                   <Button variant="outline" size="icon" asChild>
                     <Link href={`/billing/${bill.id}`}>
