@@ -1,4 +1,5 @@
 
+
 import { z } from "zod";
 
 export const ShopSchema = z.object({
@@ -20,6 +21,7 @@ export const ProductSchema = z.object({
   brand: z.string().optional(),
   sku: z.string().optional(),
   barcode: z.string().optional(),
+  imageUrl: z.string().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });

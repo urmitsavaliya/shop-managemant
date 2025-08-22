@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -24,7 +25,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { useLiveQuery } from "dexie-react-hooks"
 import { db } from "@/lib/db"
-import { SettingsSchema } from "@/lib/schemas"
+import { AppSettings, SettingsSchema } from "@/lib/schemas"
 import { toast } from "sonner"
 import { useEffect, useRef } from "react"
 import { ExportDataButton } from "@/components/app/export-data-button"
@@ -32,9 +33,11 @@ import Image from "next/image"
 import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { getContrastingTextColor } from "@/lib/utils"
+import { Switch } from "@/components/ui/switch"
+import { useTheme } from "next-themes"
 
 const invoiceThemes = [
-    { name: 'Default', primary: '#000000', background: '#ffffff' },
+    { name: 'Default', primary: '#0D6EFF', background: '#ffffff' },
     { name: 'Ocean', primary: '#0077b6', background: '#f0f8ff' },
     { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7' },
     { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7' },
@@ -60,6 +63,7 @@ const currencies = [
 export default function SettingsPage() {
   const appSettings = useLiveQuery(() => db.settings.get('app'), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { theme, setTheme } = useTheme();
 
   const form = useForm<z.infer<typeof SettingsSchema>>({
     resolver: zodResolver(SettingsSchema),
@@ -70,7 +74,7 @@ export default function SettingsPage() {
         taxRate: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
-        invoicePrimaryColor: '#000000',
+        invoicePrimaryColor: '#0D6EFF',
         invoiceBackgroundColor: '#ffffff',
         invoiceTextColor: '#000000',
         invoiceHeaderFontSize: 24,
@@ -89,9 +93,8 @@ export default function SettingsPage() {
 
   async function onSubmit(values: z.infer<typeof SettingsSchema>) {
     try {
-      // Auto-set text color for contrast
       const textColor = getContrastingTextColor(values.invoiceBackgroundColor ?? '#ffffff');
-      const valuesToSave = { ...values, invoiceTextColor: textColor };
+      const valuesToSave: AppSettings = { ...values, invoiceTextColor: textColor };
       
       await db.settings.put(valuesToSave, 'app');
       toast.success("Settings saved successfully!");
@@ -115,14 +118,12 @@ export default function SettingsPage() {
   const applyTheme = (theme: { primary: string; background: string; }) => {
     form.setValue('invoicePrimaryColor', theme.primary);
     form.setValue('invoiceBackgroundColor', theme.background);
-    const textColor = getContrastingTextColor(theme.background);
-    form.setValue('invoiceTextColor', textColor);
   };
   
   useEffect(() => {
       const subscription = form.watch((value, { name }) => {
-        if (name === 'invoiceBackgroundColor') {
-          const newTextColor = getContrastingTextColor(value.invoiceBackgroundColor ?? '#ffffff');
+        if (name === 'invoiceBackgroundColor' && value.invoiceBackgroundColor) {
+          const newTextColor = getContrastingTextColor(value.invoiceBackgroundColor);
           form.setValue('invoiceTextColor', newTextColor);
         }
       });
@@ -131,10 +132,22 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">
-      <h1 className="text-3xl font-semibold">Settings</h1>
+      <div className="space-y-0.5">
+          <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+          <p className="text-muted-foreground">
+            Configure your shop preferences.
+          </p>
+        </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-           <div className="space-y-4">
+          <Card>
+             <CardHeader>
+              <CardTitle>General</CardTitle>
+              <CardDescription>
+                Manage general application settings.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -172,7 +185,7 @@ export default function SettingsPage() {
                   )}
                   />
               </div>
-                <FormField
+              <FormField
                 control={form.control}
                 name="lowStockThreshold"
                 render={({ field }) => (
@@ -188,16 +201,41 @@ export default function SettingsPage() {
                   </FormItem>
                 )}
               />
-            </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>Appearance</CardTitle>
+               <CardDescription>
+                Customize the look and feel of the app.
+              </CardDescription>
+            </CardHeader>
+             <CardContent>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div>
+                        <FormLabel>Dark Mode</FormLabel>
+                        <FormDescription>
+                            Switch between light and dark themes.
+                        </FormDescription>
+                    </div>
+                     <Switch
+                        checked={theme === 'dark'}
+                        onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
+                    />
+                </div>
+            </CardContent>
+          </Card>
+
 
           <Card>
             <CardHeader>
               <CardTitle>Invoice Customization</CardTitle>
               <CardDescription>
-                Personalize your invoices with a logo, custom colors, and font sizes. See a live preview below.
+                Personalize your invoices with a logo, custom colors, and font sizes.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-12">
+            <CardContent className="space-y-8">
                <div className="space-y-6">
                  <FormField
                   control={form.control}
@@ -270,7 +308,7 @@ export default function SettingsPage() {
                         <FormLabel>Primary Color</FormLabel>
                         <FormControl>
                           <div className="relative flex items-center">
-                            <Input type="text" placeholder="#000000" {...field} className="pr-12"/>
+                            <Input type="text" placeholder="#0D6EFF" {...field} className="pr-12"/>
                             <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
                              <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
                           </div>
@@ -339,7 +377,7 @@ export default function SettingsPage() {
                   />
                 </div>
               </div>
-              <div className="rounded-lg p-4 bg-muted/20 border">
+              <div className="rounded-lg p-4 bg-muted/40 border">
                 <h3 className="mb-4 text-sm font-medium text-center text-muted-foreground">Live Preview</h3>
                 <div className="scale-[0.95] origin-top">
                   <InvoicePreview />
@@ -348,21 +386,21 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
           
+          <Card>
+            <CardHeader>
+              <CardTitle>Data Management</CardTitle>
+              <CardDescription>
+                Export your application data for backup.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ExportDataButton />
+            </CardContent>
+          </Card>
+
           <Button type="submit">Save All Settings</Button>
         </form>
       </Form>
-        
-      <Card>
-        <CardHeader>
-          <CardTitle>Data Management</CardTitle>
-          <CardDescription>
-            Export your application data for backup.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ExportDataButton />
-        </CardContent>
-      </Card>
     </div>
   )
 }

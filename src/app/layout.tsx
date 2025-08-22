@@ -1,8 +1,16 @@
+
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import ClientInit from '@/components/client-init';
+import { Inter as FontSans } from "next/font/google"
+import { cn } from '@/lib/utils';
+ 
+const fontSans = FontSans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+})
 
 const APP_NAME = "Shop Manager";
 const APP_DESCRIPTION = "A modern PWA for managing your shops, products, and billing.";
@@ -23,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#3f51b5",
+  themeColor: "#0D6EFF",
 };
 
 export default function RootLayout({
@@ -33,12 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased">
+       <body className={cn("min-h-screen bg-background font-sans antialiased", fontSans.variable)}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

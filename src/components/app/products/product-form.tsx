@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -17,9 +18,9 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { db } from "@/lib/db"
 import { ProductSchema, type Product } from "@/lib/schemas"
-import { useToast } from "@/hooks/use-toast"
 import { useAppStore } from "@/store/app"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { toast } from "sonner"
 
 interface ProductFormProps {
   product?: Product;
@@ -29,7 +30,6 @@ interface ProductFormProps {
 const categories = ["Apparel", "Accessories", "Electronics", "Home Goods", "Books", "Other"];
 
 export function ProductForm({ product, onClose }: ProductFormProps) {
-  const { toast } = useToast();
   const { currentShopId } = useAppStore();
 
   const form = useForm<z.infer<typeof ProductSchema>>({
@@ -51,7 +51,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
 
   async function onSubmit(values: z.infer<typeof ProductSchema>) {
     if (!currentShopId) {
-        toast({ variant: "destructive", title: "Error", description: "No shop selected." });
+        toast.error("Error", { description: "No shop selected." });
         return;
     }
     
@@ -62,7 +62,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
           shopId: currentShopId,
           updatedAt: new Date().toISOString(),
         });
-        toast({ title: "Product updated", description: "The product has been successfully updated." });
+        toast.success("Product updated", { description: "The product has been successfully updated." });
       } else {
         await db.products.add({
           ...values,
@@ -71,12 +71,12 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         });
-        toast({ title: "Product created", description: "A new product has been successfully created." });
+        toast.success("Product created", { description: "A new product has been successfully created." });
       }
       onClose();
     } catch (error) {
       console.error("Failed to save product:", error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to save product details." });
+      toast.error("Error", { description: "Failed to save product details." });
     }
   }
 

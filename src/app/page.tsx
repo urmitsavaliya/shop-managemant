@@ -1,23 +1,20 @@
-import { Header } from "@/components/landing/header";
-import { Hero } from "@/components/landing/hero";
-import { Features } from "@/components/landing/features";
-import { HowItWorks } from "@/components/landing/how-it-works";
-import { Pricing } from "@/components/landing/pricing";
-import { Testimonials } from "@/components/landing/testimonials";
-import { Footer } from "@/components/landing/footer";
 
-export default function LandingPage() {
+"use client"
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Loader } from 'lucide-react';
+
+export default function HomePage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/dashboard');
+  }, [router]);
+
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex-1">
-        <Hero />
-        <Features />
-        <HowItWorks />
-        <Pricing />
-        <Testimonials />
-      </main>
-      <Footer />
+    <div className="flex h-screen items-center justify-center">
+      <Loader className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
 }

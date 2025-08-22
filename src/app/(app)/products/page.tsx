@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo } from "react"
@@ -55,7 +56,7 @@ import {
 import { db } from "@/lib/db"
 import { Product, ProductSchema } from "@/lib/schemas"
 import { useAppStore } from "@/store/app"
-import { useToast } from "@/hooks/use-toast"
+import { toast } from "sonner"
 import { ProductForm } from "@/components/app/products/product-form"
 import { saveAs } from "file-saver"
 import { formatCurrency } from "@/lib/utils";
@@ -63,7 +64,6 @@ import { formatCurrency } from "@/lib/utils";
 const PRODUCTS_PER_PAGE = 15;
 
 export default function ProductsPage() {
-  const { toast } = useToast();
   const { currentShopId } = useAppStore();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -121,10 +121,10 @@ export default function ProductsPage() {
   const handleDelete = async (productId: string) => {
     try {
       await db.products.delete(productId);
-      toast({ title: "Product deleted", description: "The product has been successfully deleted." });
+      toast.success("Product deleted", { description: "The product has been successfully deleted." });
     } catch (error) {
       console.error("Failed to delete product:", error);
-      toast({ variant: "destructive", title: "Error", description: "Failed to delete product." });
+      toast.error("Error", { description: "Failed to delete product." });
     }
   };
   
@@ -153,10 +153,10 @@ export default function ProductsPage() {
             }));
 
             await db.products.bulkAdd(productsToAdd);
-            toast({ title: "Import successful", description: `${productsToAdd.length} products imported.`});
+            toast.success("Import successful", { description: `${productsToAdd.length} products imported.`});
           } catch(e) {
             console.error(e);
-            toast({ variant: "destructive", title: "Import failed", description: "Please check the CSV file format and try again."});
+            toast.error("Import failed", { description: "Please check the CSV file format and try again."});
           }
         },
       });
@@ -236,7 +236,7 @@ export default function ProductsPage() {
                         alt="Product image"
                         className="aspect-square rounded-md object-cover"
                         height="64"
-                        src={`https://placehold.co/64x64.png?text=${product.name.charAt(0)}`}
+                        src={product.imageUrl || `https://placehold.co/64x64.png?text=${product.name.charAt(0)}`}
                         width="64"
                         data-ai-hint="product image"
                       />
@@ -267,9 +267,10 @@ export default function ProductsPage() {
                           </DropdownMenuItem>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <Button variant="ghost" className="w-full justify-start text-red-500 hover:text-red-600 px-2 py-1.5 text-sm">
-                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                </Button>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                    <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
+                                    <span className="text-destructive">Delete</span>
+                                </DropdownMenuItem>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
@@ -280,7 +281,7 @@ export default function ProductsPage() {
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDelete(product.id!)}>Delete</AlertDialogAction>
+                                <AlertDialogAction onClick={() => handleDelete(product.id!)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
@@ -289,7 +290,7 @@ export default function ProductsPage() {
                     </TableCell>
                   </TableRow>
                 ))}
-                 {products.length === 0 && (
+                 {products && products.length === 0 && (
                     <TableRow>
                         <TableCell colSpan={7} className="text-center h-24 text-muted-foreground">
                             No products found.
@@ -300,29 +301,31 @@ export default function ProductsPage() {
             </Table>
           )}
         </CardContent>
-        <CardFooter className="flex items-center justify-between">
-          <div className="text-xs text-muted-foreground">
-            Showing <strong>{(currentPage - 1) * PRODUCTS_PER_PAGE + 1}-{Math.min(currentPage * PRODUCTS_PER_PAGE, totalProducts)}</strong> of <strong>{totalProducts}</strong> products
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handlePreviousPage}
-              disabled={currentPage === 1}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleNextPage}
-              disabled={currentPage === totalPages}
-            >
-              Next
-            </Button>
-          </div>
-        </CardFooter>
+        { totalProducts > 0 && (
+            <CardFooter className="flex items-center justify-between">
+            <div className="text-xs text-muted-foreground">
+                Showing <strong>{(currentPage - 1) * PRODUCTS_PER_PAGE + 1}-{Math.min(currentPage * PRODUCTS_PER_PAGE, totalProducts)}</strong> of <strong>{totalProducts}</strong> products
+            </div>
+            <div className="flex items-center gap-2">
+                <Button
+                variant="outline"
+                size="sm"
+                onClick={handlePreviousPage}
+                disabled={currentPage === 1}
+                >
+                Previous
+                </Button>
+                <Button
+                variant="outline"
+                size="sm"
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+                >
+                Next
+                </Button>
+            </div>
+            </CardFooter>
+        )}
       </Card>
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
@@ -339,5 +342,3 @@ export default function ProductsPage() {
     </>
   )
 }
-
-    
