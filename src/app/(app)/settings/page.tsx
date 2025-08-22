@@ -35,6 +35,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getContrastingTextColor } from "@/lib/utils"
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "next-themes"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import Link from "next/link"
 
 const invoiceThemes = [
     { name: 'Default', primary: '#0D6EFF', background: '#ffffff' },
@@ -82,8 +84,12 @@ export default function SettingsPage() {
         invoiceTotalFontSize: 18,
         invoiceLogoWidth: 100,
         invoiceLogoHeight: 100,
+        isAppLockEnabled: false,
+        appLockPin: "",
     }
   });
+
+  const isAppLockEnabled = form.watch('isAppLockEnabled');
 
   useEffect(() => {
     if (appSettings) {
@@ -94,7 +100,11 @@ export default function SettingsPage() {
   async function onSubmit(values: z.infer<typeof SettingsSchema>) {
     try {
       const textColor = getContrastingTextColor(values.invoiceBackgroundColor ?? '#ffffff');
-      const valuesToSave: AppSettings = { ...values, invoiceTextColor: textColor };
+      const valuesToSave: AppSettings = { 
+        ...values, 
+        invoiceTextColor: textColor,
+        appLockPin: values.isAppLockEnabled ? values.appLockPin : "" // Clear PIN if lock is disabled
+      };
       
       await db.settings.put(valuesToSave, 'app');
       toast.success("Settings saved successfully!");
@@ -135,7 +145,7 @@ export default function SettingsPage() {
       <div className="space-y-0.5">
           <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
           <p className="text-muted-foreground">
-            Configure your shop preferences.
+            Configure your shop and application preferences.
           </p>
         </div>
       <Form {...form}>
@@ -224,6 +234,77 @@ export default function SettingsPage() {
                         onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
                     />
                 </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+                <CardTitle>Security</CardTitle>
+                <CardDescription>
+                    Manage your account and security settings.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="flex items-center gap-4 rounded-lg border p-4">
+                    <Avatar className="h-16 w-16">
+                        <AvatarImage src="https://placehold.co/80x80.png" alt="User" />
+                        <AvatarFallback>U</AvatarFallback>
+                    </Avatar>
+                    <div className="space-y-1">
+                        <p className="text-sm font-medium leading-none">User</p>
+                        <p className="text-sm text-muted-foreground">user@example.com</p>
+                        <Button variant="link" className="p-0 h-auto" asChild>
+                            <Link href="/auth/login">Log out</Link>
+                        </Button>
+                    </div>
+                </div>
+                 <FormField
+                    control={form.control}
+                    name="isAppLockEnabled"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                            <div className="space-y-0.5">
+                                <FormLabel className="text-base">App Lock</FormLabel>
+                                <FormDescription>
+                                    Secure your app with a 4-digit PIN.
+                                </FormDescription>
+                            </div>
+                            <FormControl>
+                                <Switch
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                    />
+                {isAppLockEnabled && (
+                    <FormField
+                    control={form.control}
+                    name="appLockPin"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>4-Digit PIN</FormLabel>
+                        <FormControl>
+                            <Input 
+                                type="password" 
+                                placeholder="****" 
+                                maxLength={4}
+                                {...field}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    field.onChange(value);
+                                }}
+                            />
+                        </FormControl>
+                        <FormDescription>
+                            Enter a 4-digit numeric PIN to secure the app.
+                        </FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                )}
             </CardContent>
           </Card>
 

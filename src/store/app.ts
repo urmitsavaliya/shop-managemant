@@ -1,3 +1,4 @@
+
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
@@ -8,6 +9,8 @@ interface AppState {
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   isSidebarOpen: boolean;
   toggleSidebar: () => void;
+  isLocked: boolean;
+  setIsLocked: (isLocked: boolean) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -19,10 +22,13 @@ export const useAppStore = create<AppState>()(
       setTheme: (theme) => set({ theme }),
       isSidebarOpen: true,
       toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
+      isLocked: true,
+      setIsLocked: (isLocked) => set({ isLocked }),
     }),
     {
       name: 'shop-manager-storage',
       storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ ...state, isLocked: true }), // Always start locked
     }
   )
 );
