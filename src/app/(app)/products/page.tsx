@@ -165,6 +165,15 @@ export default function ProductsPage() {
                 </div>
             </div>
             <div className="flex gap-2">
+              <input type="file" id="csv-import" accept=".csv" onChange={handleImport} className="hidden" />
+              <Button size="sm" variant="outline" onClick={() => document.getElementById('csv-import')?.click()}>
+                <FileUp className="h-3.5 w-3.5 mr-1" />
+                Import
+              </Button>
+              <Button size="sm" variant="outline" onClick={handleExport}>
+                <FileDown className="h-3.5 w-3.5 mr-1" />
+                Export
+              </Button>
               <Button size="sm" className="gap-1" onClick={handleAdd}>
                 <PlusCircle className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
@@ -261,20 +270,9 @@ export default function ProductsPage() {
             </Table>
           )}
         </CardContent>
-        <CardFooter className="justify-between">
+        <CardFooter>
           <div className="text-xs text-muted-foreground">
             Showing <strong>1-{products?.length ?? 0}</strong> of <strong>{products?.length ?? 0}</strong> products
-          </div>
-          <div className="flex gap-2">
-            <input type="file" id="csv-import" accept=".csv" onChange={handleImport} className="hidden" />
-            <Button size="sm" variant="outline" onClick={() => document.getElementById('csv-import')?.click()}>
-              <FileUp className="h-3.5 w-3.5 mr-1" />
-              Import
-            </Button>
-            <Button size="sm" variant="outline" onClick={handleExport}>
-              <FileDown className="h-3.5 w-3.5 mr-1" />
-              Export
-            </Button>
           </div>
         </CardFooter>
       </Card>
