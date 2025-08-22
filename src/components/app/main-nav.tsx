@@ -10,7 +10,6 @@ const navItems = [
   { href: "/products", label: "Products" },
   { href: "/billing/list", label: "Billing" },
   { href: "/reports", label: "Reports" },
-  { href: "/settings", label: "Settings" },
 ];
 
 export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {

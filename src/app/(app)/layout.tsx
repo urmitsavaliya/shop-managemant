@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   Package2,
   Search,
+  Settings,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { UserNav } from "@/components/app/user-nav";
@@ -10,6 +11,7 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { ShopSwitcher } from "@/components/app/shop-switcher";
 import { BottomNav } from "@/components/app/bottom-nav";
 import { MainNav } from "@/components/app/main-nav";
+import { Button } from "@/components/ui/button";
 
 export default function AppLayout({ children }: PropsWithChildren) {
   return (
@@ -41,6 +43,12 @@ export default function AppLayout({ children }: PropsWithChildren) {
             </div>
           </form>
           <ModeToggle />
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/settings">
+              <Settings className="h-5 w-5" />
+              <span className="sr-only">Settings</span>
+            </Link>
+          </Button>
           <UserNav />
         </div>
       </header>
