@@ -76,14 +76,13 @@ export default function BillDetailsPage() {
 
     toast.info("Generating PDF...");
 
-    // Temporarily increase width for better PDF layout
     const originalWidth = input.style.width;
     const originalMaxWidth = input.style.maxWidth;
     input.style.width = '100%';
-    input.style.maxWidth = 'none';
+    input.style.maxWidth = '1024px';
     
     try {
-      const canvas = await html2canvas(input, { scale: 3 });
+      const canvas = await html2canvas(input, { scale: 5 });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -95,7 +94,6 @@ export default function BillDetailsPage() {
       console.error("Error generating PDF", err);
       toast.error("Failed to generate PDF.");
     } finally {
-       // Restore original styles
        input.style.width = originalWidth;
        input.style.maxWidth = originalMaxWidth;
     }
@@ -140,6 +138,21 @@ export default function BillDetailsPage() {
         #print-section .invoice-total {
             font-size: var(--invoice-total-font-size);
         }
+        #print-section .invoice-card-header {
+            background-color: var(--invoice-primary-color);
+            color: #ffffff;
+        }
+         #print-section .invoice-card-header .text-muted-foreground {
+            color: #ffffff;
+            opacity: 0.8;
+        }
+        #print-section .invoice-table-header {
+             background-color: var(--invoice-primary-color);
+        }
+        #print-section .invoice-table-header th {
+            color: #ffffff;
+        }
+
         @media print {
             body * {
                 visibility: hidden;
@@ -172,39 +185,39 @@ export default function BillDetailsPage() {
                 <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
             </div>
         </div>
-        <Card id="print-section">
-            <CardHeader>
+        <Card id="print-section" className="w-full max-w-4xl mx-auto">
+            <CardHeader className="invoice-card-header">
                 <div className="flex justify-between items-start">
                     <div>
                          {invoiceLogo && (
-                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4" />
+                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4 bg-white p-1 rounded-md" />
                          )}
-                        <h2 className="font-bold invoice-primary-text invoice-header">{shop.name}</h2>
+                        <h2 className="font-bold invoice-header">{shop.name}</h2>
                         <p className="text-muted-foreground">{shop.address}</p>
                         <p className="text-muted-foreground">{shop.phone}</p>
                     </div>
                     <div className="text-right">
-                        <CardTitle className="invoice-primary-text invoice-header">Invoice</CardTitle>
-                        <CardDescription>#{bill.id}</CardDescription>
+                        <CardTitle className="invoice-header">Invoice</CardTitle>
+                        <CardDescription className="text-white/90">#{bill.id}</CardDescription>
                         <p className="text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
                          {bill.customerName && <p className="text-muted-foreground mt-2">To: {bill.customerName}</p>}
                     </div>
                 </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
                 <Table>
                     <TableHeader>
-                        <TableRow>
-                            <TableHead className="invoice-primary-text">Item</TableHead>
-                            <TableHead className="text-center invoice-primary-text">Quantity</TableHead>
-                            <TableHead className="text-right invoice-primary-text">Price</TableHead>
-                            <TableHead className="text-right invoice-primary-text">Total</TableHead>
+                        <TableRow className="invoice-table-header">
+                            <TableHead>Item</TableHead>
+                            <TableHead className="text-center">Quantity</TableHead>
+                            <TableHead className="text-right">Price</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {billItems?.map(item => (
                             <TableRow key={item.id}>
-                                <TableCell>{item.name}</TableCell>
+                                <TableCell className="font-medium">{item.name}</TableCell>
                                 <TableCell className="text-center">{item.qty}</TableCell>
                                 <TableCell className="text-right">{formatCurrency(item.price, settings?.currency)}</TableCell>
                                 <TableCell className="text-right">{formatCurrency(item.lineTotal, settings?.currency)}</TableCell>
