@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useMemo, useState } from "react";
@@ -108,21 +107,21 @@ export default function ReportsPage() {
     }
     
     toast.info("Preparing sales report for export...");
-    const reportData = bills.map(bill => {
-      const items = billItems.filter(item => item.billId === bill.id);
+    const reportData = bills.map(b => {
+      const items = billItems.filter(item => item.billId === b.id);
       return {
-        "Bill #": bill.id,
-        "Date": format(new Date(bill.dateISO), 'yyyy-MM-dd HH:mm'),
-        "Customer Name": bill.customerName || "N/A",
-        "Customer Phone": bill.customerPhone || "N/A",
-        "Customer Email": bill.customerEmail || "N/A",
-        "Customer Address": bill.customerAddress || "N/A",
+        "Bill #": b.id,
+        "Date": format(new Date(b.dateISO), 'yyyy-MM-dd HH:mm'),
+        "Customer Name": b.customerName || "N/A",
+        "Customer Phone": b.customerPhone || "N/A",
+        "Customer Email": b.customerEmail || "N/A",
+        "Customer Address": b.customerAddress || "N/A",
         "Items Purchased": items.map(i => `${i.name} (x${i.qty})`).join(', '),
-        "Subtotal": bill.subtotal,
-        "Discount": bill.discount,
-        "Tax Rate (%)": bill.taxRate,
-        "Tax Amount": bill.tax,
-        "Total Amount": bill.total,
+        "Subtotal": b.subtotal,
+        "Discount": b.discount,
+        "Tax Rate (%)": b.taxRate,
+        "Tax Amount": b.tax,
+        "Total Amount": b.total,
       }
     });
 
@@ -203,7 +202,7 @@ export default function ReportsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><PieIcon className="h-5 w-5" /> Top 5 Products by Sales</CardTitle>
             <CardDescription>See which products are your top performers.</CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent>
              <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -224,3 +223,5 @@ export default function ReportsPage() {
     </div>
   )
 }
+
+    
