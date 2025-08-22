@@ -60,6 +60,8 @@ import { ProductForm } from "@/components/app/products/product-form"
 import { saveAs } from "file-saver"
 import { formatCurrency } from "@/lib/utils";
 
+const PRODUCTS_PER_PAGE = 15;
+
 export default function ProductsPage() {
   const { toast } = useToast();
   const { currentShopId } = useAppStore();
@@ -67,24 +69,42 @@ export default function ProductsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | undefined>(undefined);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const currency = settings?.currency ?? 'USD';
 
-  const products = useLiveQuery(
-    () => {
-      if (!currentShopId) return [];
-      if (searchTerm) {
-        return db.products
-          .where('shopId').equals(currentShopId)
-          .and(product => product.name.toLowerCase().includes(searchTerm.toLowerCase()))
-          .toArray();
-      }
-      return db.products.where('shopId').equals(currentShopId).toArray();
-    },
-    [currentShopId, searchTerm],
-    []
-  );
+  const { products, totalProducts } = useLiveQuery(async () => {
+    if (!currentShopId) return { products: [], totalProducts: 0 };
+    
+    const collection = db.products.where('shopId').equals(currentShopId);
+
+    const filteredCollection = searchTerm 
+      ? collection.filter(product => 
+          product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.barcode?.includes(searchTerm)
+        )
+      : collection;
+      
+    const total = await filteredCollection.count();
+    const productsData = await filteredCollection
+      .offset((currentPage - 1) * PRODUCTS_PER_PAGE)
+      .limit(PRODUCTS_PER_PAGE)
+      .toArray();
+
+    return { products: productsData, totalProducts: total };
+  }, [currentShopId, searchTerm, currentPage], { products: [], totalProducts: 0 });
+
+  const totalPages = Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+  };
 
   const lowStockThreshold = useLiveQuery(() => db.settings.get('app').then(s => s?.lowStockThreshold ?? 10), [], 10);
 
@@ -157,10 +177,13 @@ export default function ProductsPage() {
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="search"
-                    placeholder="Search products..."
+                    placeholder="Search by Name, SKU, or Barcode..."
                     className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/2"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setCurrentPage(1);
+                    }}
                   />
                 </div>
             </div>
@@ -266,13 +289,38 @@ export default function ProductsPage() {
                     </TableCell>
                   </TableRow>
                 ))}
+                 {products.length === 0 && (
+                    <TableRow>
+                        <TableCell colSpan={7} className="text-center h-24 text-muted-foreground">
+                            No products found.
+                        </TableCell>
+                    </TableRow>
+                )}
               </TableBody>
             </Table>
           )}
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex items-center justify-between">
           <div className="text-xs text-muted-foreground">
-            Showing <strong>1-{products?.length ?? 0}</strong> of <strong>{products?.length ?? 0}</strong> products
+            Showing <strong>{(currentPage - 1) * PRODUCTS_PER_PAGE + 1}-{Math.min(currentPage * PRODUCTS_PER_PAGE, totalProducts)}</strong> of <strong>{totalProducts}</strong> products
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePreviousPage}
+              disabled={currentPage === 1}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+            >
+              Next
+            </Button>
           </div>
         </CardFooter>
       </Card>
@@ -291,3 +339,5 @@ export default function ProductsPage() {
     </>
   )
 }
+
+    
