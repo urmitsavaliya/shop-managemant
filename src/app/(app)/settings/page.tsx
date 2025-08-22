@@ -28,7 +28,6 @@ import { db } from "@/lib/db"
 import { AppSettings, SettingsSchema } from "@/lib/schemas"
 import { toast } from "sonner"
 import { useEffect, useRef } from "react"
-import { ExportDataButton } from "@/components/app/export-data-button"
 import Image from "next/image"
 import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -294,6 +293,7 @@ export default function SettingsPage() {
                                 placeholder="****" 
                                 maxLength={4}
                                 {...field}
+                                value={field.value ?? ''}
                                 onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, '');
                                     field.onChange(value);
@@ -470,17 +470,6 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
           
-          <Card>
-            <CardHeader>
-              <CardTitle>Data Management</CardTitle>
-              <CardDescription>
-                Export your application data for backup.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ExportDataButton />
-            </CardContent>
-          </Card>
 
           <Button type="submit">Save All Settings</Button>
         </form>

@@ -128,11 +128,30 @@ export default function ProductsPage() {
     }
   };
   
-  const handleExport = () => {
-    if (!products) return;
-    const csv = Papa.unparse(products);
+  const handleExport = async () => {
+    if (!currentShopId) return;
+    toast.info("Preparing product data for export...");
+    
+    const productsToExport = await db.products.where('shopId').equals(currentShopId).toArray();
+
+    if (productsToExport.length === 0) {
+      toast.warning("No products to export.");
+      return;
+    }
+
+    const dataForCsv = productsToExport.map(p => ({
+        Name: p.name,
+        Category: p.category,
+        Brand: p.brand,
+        SKU: p.sku,
+        Price: p.price,
+        Quantity: p.quantity,
+    }));
+    
+    const csv = Papa.unparse(dataForCsv);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     saveAs(blob, "products.csv");
+    toast.success("Products exported successfully.");
   }
   
   const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
