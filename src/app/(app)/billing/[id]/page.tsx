@@ -274,6 +274,9 @@ export default function BillDetailsPage() {
                     <div className="text-right">
                         <p className="font-semibold">Bill To:</p>
                         <p className="text-muted-foreground">{bill.customerName || 'Walk-in Customer'}</p>
+                        {bill.customerPhone && <p className="text-muted-foreground">{bill.customerPhone}</p>}
+                        {bill.customerEmail && <p className="text-muted-foreground">{bill.customerEmail}</p>}
+                        {bill.customerAddress && <p className="text-muted-foreground">{bill.customerAddress}</p>}
                         <p className="font-semibold mt-2">Date:</p>
                         <p className="text-muted-foreground">{format(new Date(bill.dateISO), 'PPP')}</p>
                     </div>

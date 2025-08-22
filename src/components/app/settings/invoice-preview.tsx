@@ -45,7 +45,10 @@ export function InvoicePreview() {
     discount: 0,
     tax: 12.37,
     total: 162.34,
-    customerName: 'John Doe'
+    customerName: 'John Doe',
+    customerPhone: '555-987-6543',
+    customerEmail: 'john.doe@example.com',
+    customerAddress: '456 Oak Avenue, Anycity, USA'
   }
 
   const mockBillItems = [
@@ -144,6 +147,9 @@ export function InvoicePreview() {
                     <div className="text-right">
                         <p className="font-semibold">Bill To:</p>
                         <p className="text-muted-foreground">{mockBill.customerName || 'Walk-in Customer'}</p>
+                        {mockBill.customerPhone && <p className="text-muted-foreground">{mockBill.customerPhone}</p>}
+                        {mockBill.customerEmail && <p className="text-muted-foreground">{mockBill.customerEmail}</p>}
+                        {mockBill.customerAddress && <p className="text-muted-foreground">{mockBill.customerAddress}</p>}
                         <p className="font-semibold mt-2">Date:</p>
                         <p className="text-muted-foreground">{new Date('2025-08-21').toLocaleDateString()}</p>
                     </div>

@@ -54,6 +54,9 @@ export default function BillingPage() {
   const [discount, setDiscount] = useState(0);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+
 
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const taxRate = settings?.taxRate ?? 0;
@@ -141,6 +144,8 @@ export default function BillingPage() {
                 shopId: currentShopId,
                 customerName: customerName,
                 customerPhone: customerPhone,
+                customerEmail: customerEmail,
+                customerAddress: customerAddress,
                 dateISO: new Date().toISOString(),
                 subtotal: subtotal,
                 discount: discountAmount,
@@ -172,6 +177,8 @@ export default function BillingPage() {
         setDiscount(0);
         setCustomerName('');
         setCustomerPhone('');
+        setCustomerEmail('');
+        setCustomerAddress('');
         router.push(`/billing/${billId}`);
 
     } catch (error: any) {
@@ -287,6 +294,18 @@ export default function BillingPage() {
                     placeholder="Customer Phone (Optional)"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
+                  />
+                  <Input
+                    type="email"
+                    placeholder="Customer Email (Optional)"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                  />
+                   <Input
+                    type="text"
+                    placeholder="Customer Address (Optional)"
+                    value={customerAddress}
+                    onChange={(e) => setCustomerAddress(e.target.value)}
                   />
               </CardContent>
           </Card>

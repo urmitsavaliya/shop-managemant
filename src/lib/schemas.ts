@@ -32,6 +32,8 @@ export const BillSchema = z.object({
   shopId: z.string(),
   customerName: z.string().optional(),
   customerPhone: z.string().optional(),
+  customerEmail: z.string().optional(),
+  customerAddress: z.string().optional(),
   dateISO: z.string(),
   subtotal: z.number(),
   discount: z.number().default(0),
