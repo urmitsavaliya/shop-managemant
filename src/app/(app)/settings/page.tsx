@@ -180,7 +180,7 @@ export default function SettingsPage() {
                 Personalize your invoices with a logo, custom colors, and font sizes. See a live preview below.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <CardContent className="space-y-12">
               <div className="space-y-6">
                  <FormField
                   control={form.control}
@@ -339,9 +339,11 @@ export default function SettingsPage() {
                   />
                 </div>
               </div>
-              <div className="scale-[0.9] origin-top-left border rounded-lg p-4 bg-muted/20">
-                <h3 className="mb-2 text-sm font-medium text-center text-muted-foreground">Live Preview</h3>
-                <InvoicePreview />
+              <div className="rounded-lg p-4 bg-muted/20 border">
+                <h3 className="mb-4 text-sm font-medium text-center text-muted-foreground">Live Preview</h3>
+                <div className="scale-[0.95] origin-top">
+                  <InvoicePreview />
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -364,3 +366,5 @@ export default function SettingsPage() {
     </div>
   )
 }
+
+    
