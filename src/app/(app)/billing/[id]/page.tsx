@@ -132,6 +132,9 @@ export default function BillDetailsPage() {
             background-color: var(--invoice-background-color);
             color: var(--invoice-text-color);
         }
+        #print-section * {
+            color: var(--invoice-text-color);
+        }
         #print-section .invoice-primary-text {
             color: var(--invoice-primary-color);
         }
@@ -143,6 +146,9 @@ export default function BillDetailsPage() {
         }
         #print-section .invoice-card-header {
             background-color: var(--invoice-primary-color);
+            color: #ffffff;
+        }
+         #print-section .invoice-card-header * {
             color: #ffffff;
         }
          #print-section .invoice-card-header .text-muted-foreground {
@@ -206,7 +212,7 @@ export default function BillDetailsPage() {
                     </div>
                     <div className="text-right">
                         <CardTitle className="invoice-header">Invoice</CardTitle>
-                        <CardDescription className="text-white/90">#{bill.id}</CardDescription>
+                        <CardDescription>#{bill.id}</CardDescription>
                         <p className="text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
                          <p className="text-muted-foreground mt-2">To: {bill.customerName}</p>
                     </div>
