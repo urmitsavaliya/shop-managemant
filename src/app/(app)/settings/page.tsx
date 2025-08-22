@@ -31,6 +31,14 @@ import { ExportDataButton } from "@/components/app/export-data-button"
 import Image from "next/image"
 import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 
+const invoiceThemes = [
+    { name: 'Default', primary: '#000000', background: '#ffffff' },
+    { name: 'Ocean', primary: '#0077b6', background: '#f0f8ff' },
+    { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7' },
+    { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7' },
+    { name: 'Charcoal', primary: '#343a40', background: '#f8f9fa' },
+]
+
 export default function SettingsPage() {
   const appSettings = useLiveQuery(() => db.settings.get('app'), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -79,6 +87,11 @@ export default function SettingsPage() {
       };
       reader.readAsDataURL(file);
     }
+  };
+  
+  const applyTheme = (theme: { primary: string; background: string }) => {
+    form.setValue('invoicePrimaryColor', theme.primary);
+    form.setValue('invoiceBackgroundColor', theme.background);
   };
 
   return (
@@ -160,6 +173,7 @@ export default function SettingsPage() {
                             {field.value ? "Change Logo" : "Upload Logo"}
                           </Button>
                           <input type="file" ref={fileInputRef} onChange={handleLogoUpload} accept="image/*" className="hidden"/>
+                           {field.value && <Button type="button" variant="ghost" size="sm" onClick={() => form.setValue('invoiceLogo', '')}>Remove</Button>}
                         </div>
                       </FormControl>
                       <FormDescription>Upload your company logo. Recommended size: 200x200px.</FormDescription>
@@ -195,6 +209,19 @@ export default function SettingsPage() {
                       )}
                       />
                  </div>
+                 <div>
+                    <FormLabel>Invoice Theme</FormLabel>
+                     <div className="flex flex-wrap gap-2 pt-2">
+                        {invoiceThemes.map(theme => (
+                            <button type="button" key={theme.name} onClick={() => applyTheme(theme)} className="rounded-md border-2 border-transparent focus:border-ring focus:outline-none">
+                                <div className="flex items-center gap-2 p-2 rounded-md border" style={{backgroundColor: theme.background}}>
+                                    <div className="h-5 w-5 rounded-full" style={{backgroundColor: theme.primary}}></div>
+                                    <span className="text-sm" style={{color: theme.primary}}>{theme.name}</span>
+                                </div>
+                            </button>
+                        ))}
+                     </div>
+                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -203,8 +230,8 @@ export default function SettingsPage() {
                       <FormItem>
                         <FormLabel>Primary Color</FormLabel>
                         <FormControl>
-                          <div className="relative">
-                            <Input type="text" placeholder="#000000" {...field} />
+                          <div className="relative flex items-center">
+                            <Input type="text" placeholder="#000000" {...field} className="pr-12"/>
                             <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
                              <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
                           </div>
@@ -220,8 +247,8 @@ export default function SettingsPage() {
                       <FormItem>
                         <FormLabel>Background Color</FormLabel>
                         <FormControl>
-                          <div className="relative">
-                            <Input type="text" placeholder="#ffffff" {...field} />
+                          <div className="relative flex items-center">
+                            <Input type="text" placeholder="#ffffff" {...field} className="pr-12"/>
                             <input type="color" className="absolute top-0 right-0 h-full w-10 opacity-0 cursor-pointer" value={field.value} onChange={field.onChange} />
                              <div className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 rounded-md border" style={{ backgroundColor: field.value }} />
                           </div>
@@ -274,6 +301,7 @@ export default function SettingsPage() {
                 </div>
               </div>
               <div className="scale-[0.9] origin-top-left border rounded-lg p-4 bg-muted/20">
+                <h3 className="mb-2 text-sm font-medium text-center text-muted-foreground">Live Preview</h3>
                 <InvoicePreview />
               </div>
             </CardContent>
@@ -297,3 +325,5 @@ export default function SettingsPage() {
     </div>
   )
 }
+
+    

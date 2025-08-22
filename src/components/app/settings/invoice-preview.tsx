@@ -70,7 +70,6 @@ export function InvoicePreview() {
             .invoice-preview-card {
                 font-size: var(--invoice-body-font-size);
                 background-color: var(--invoice-background-color) !important;
-                color: var(--invoice-primary-color) !important;
             }
              .invoice-preview-card .invoice-primary-text {
                 color: var(--invoice-primary-color);
@@ -81,47 +80,60 @@ export function InvoicePreview() {
             .invoice-preview-card .invoice-total {
                 font-size: var(--invoice-total-font-size);
             }
+            .invoice-preview-card .invoice-card-header {
+                background-color: var(--invoice-primary-color);
+                color: #ffffff;
+            }
+            .invoice-preview-card .invoice-card-header .text-muted-foreground {
+                color: #ffffff;
+                opacity: 0.8;
+            }
+            .invoice-preview-card .invoice-table-header {
+                 background-color: var(--invoice-primary-color);
+            }
+            .invoice-preview-card .invoice-table-header th {
+                color: #ffffff;
+            }
              .invoice-preview-card .text-muted-foreground {
-                color: var(--invoice-primary-color) !important;
                 opacity: 0.7;
              }
         `}</style>
          <Card className="shadow-none border-none invoice-preview-card">
-            <CardHeader>
+            <CardHeader className="invoice-card-header">
                 <div className="flex justify-between items-start">
                     <div>
                          {invoiceLogo && (
-                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4" />
+                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4 bg-white p-1 rounded-md" />
                          )}
-                        <h2 className="font-bold invoice-primary-text invoice-header">{mockShop.name}</h2>
+                        <h2 className="font-bold invoice-header">{mockShop.name}</h2>
                         <p className="text-muted-foreground">{mockShop.address}</p>
                         <p className="text-muted-foreground">{mockShop.phone}</p>
                     </div>
                     <div className="text-right">
-                        <CardTitle className="invoice-primary-text invoice-header">Invoice</CardTitle>
-                        <p>#{mockBill.id}</p>
+                        <CardTitle className="invoice-header">Invoice</CardTitle>
+                        <p className="text-white/90">#{mockBill.id}</p>
                         <p className="text-muted-foreground mt-2">Date: {new Date().toLocaleDateString()}</p>
                          {mockBill.customerName && <p className="text-muted-foreground mt-2">To: {mockBill.customerName}</p>}
                     </div>
                 </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
                 <Table>
                     <TableHeader>
-                        <TableRow>
-                            <TableHead className="invoice-primary-text">Item</TableHead>
-                            <TableHead className="text-center invoice-primary-text">Quantity</TableHead>
-                            <TableHead className="text-right invoice-primary-text">Price</TableHead>
-                            <TableHead className="text-right invoice-primary-text">Total</TableHead>
+                        <TableRow className="invoice-table-header">
+                            <TableHead>Item</TableHead>
+                            <TableHead className="text-center">Quantity</TableHead>
+                            <TableHead className="text-right">Price</TableHead>
+                            <TableHead className="text-right">Total</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {mockBillItems?.map(item => (
                             <TableRow key={item.id}>
-                                <TableCell>{item.name}</TableCell>
-                                <TableCell className="text-center">{item.qty}</TableCell>
-                                <TableCell className="text-right">{formatCurrency(item.price, currency)}</TableCell>
-                                <TableCell className="text-right">{formatCurrency(item.lineTotal, currency)}</TableCell>
+                                <TableCell className="font-medium invoice-primary-text">{item.name}</TableCell>
+                                <TableCell className="text-center invoice-primary-text">{item.qty}</TableCell>
+                                <TableCell className="text-right invoice-primary-text">{formatCurrency(item.price, currency)}</TableCell>
+                                <TableCell className="text-right invoice-primary-text">{formatCurrency(item.lineTotal, currency)}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -132,18 +144,18 @@ export function InvoicePreview() {
                     <div className="flex justify-end">
                         <div className="w-full max-w-sm space-y-2">
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Subtotal</span>
-                                <span>{formatCurrency(mockBill.subtotal, currency)}</span>
+                                <span className="text-muted-foreground invoice-primary-text">Subtotal</span>
+                                <span className="invoice-primary-text">{formatCurrency(mockBill.subtotal, currency)}</span>
                             </div>
                             
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Discount</span>
-                                <span>-{formatCurrency(mockBill.discount, currency)}</span>
+                                <span className="text-muted-foreground invoice-primary-text">Discount</span>
+                                <span className="invoice-primary-text">-{formatCurrency(mockBill.discount, currency)}</span>
                             </div>
                             
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Tax</span>
-                                <span>{formatCurrency(mockBill.tax, currency)}</span>
+                                <span className="text-muted-foreground invoice-primary-text">Tax</span>
+                                <span className="invoice-primary-text">{formatCurrency(mockBill.tax, currency)}</span>
                             </div>
                             <hr className="my-2"/>
                             <div className="flex justify-between font-bold invoice-primary-text invoice-total">
@@ -158,3 +170,5 @@ export function InvoicePreview() {
     </div>
   )
 }
+
+    
