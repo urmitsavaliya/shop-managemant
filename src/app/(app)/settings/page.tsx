@@ -30,6 +30,7 @@ import { useEffect, useRef } from "react"
 import { ExportDataButton } from "@/components/app/export-data-button"
 import Image from "next/image"
 import { InvoicePreview } from "@/components/app/settings/invoice-preview"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const invoiceThemes = [
     { name: 'Default', primary: '#000000', background: '#ffffff', text: '#000000' },
@@ -37,6 +38,21 @@ const invoiceThemes = [
     { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7', text: '#1b4332' },
     { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7', text: '#b55256' },
     { name: 'Charcoal', primary: '#343a40', background: '#f8f9fa', text: '#212529' },
+]
+
+const currencies = [
+    { value: 'USD', label: 'USD - United States Dollar' },
+    { value: 'EUR', label: 'EUR - Euro' },
+    { value: 'JPY', label: 'JPY - Japanese Yen' },
+    { value: 'GBP', label: 'GBP - British Pound Sterling' },
+    { value: 'AUD', label: 'AUD - Australian Dollar' },
+    { value: 'CAD', label: 'CAD - Canadian Dollar' },
+    { value: 'CHF', label: 'CHF - Swiss Franc' },
+    { value: 'CNY', label: 'CNY - Chinese Yuan' },
+    { value: 'INR', label: 'INR - Indian Rupee' },
+    { value: 'BRL', label: 'BRL - Brazilian Real' },
+    { value: 'RUB', label: 'RUB - Russian Ruble' },
+    { value: 'ZAR', label: 'ZAR - South African Rand' },
 ]
 
 export default function SettingsPage() {
@@ -100,28 +116,30 @@ export default function SettingsPage() {
     <div className="mx-auto grid w-full max-w-6xl gap-6">
       <h1 className="text-3xl font-semibold">Settings</h1>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Application Settings</CardTitle>
-              <CardDescription>
-                Manage your application-wide settings.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+           <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
-                  control={form.control}
-                  name="currency"
-                  render={({ field }) => (
+                    control={form.control}
+                    name="currency"
+                    render={({ field }) => (
                       <FormItem>
-                      <FormLabel>Currency Code</FormLabel>
-                      <FormControl>
-                          <Input placeholder="e.g. USD, EUR" {...field} />
-                      </FormControl>
-                      <FormMessage />
+                        <FormLabel>Currency</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a currency" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {currencies.map(c => (
+                               <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
                       </FormItem>
-                  )}
+                    )}
                   />
                   <FormField
                   control={form.control}
@@ -146,12 +164,14 @@ export default function SettingsPage() {
                     <FormControl>
                       <Input type="number" placeholder="10" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
                     </FormControl>
+                     <FormDescription>
+                       Get alerts for products that fall below this stock level.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </CardContent>
-          </Card>
+            </div>
 
           <Card>
             <CardHeader>
@@ -344,3 +364,5 @@ export default function SettingsPage() {
     </div>
   )
 }
+
+    
