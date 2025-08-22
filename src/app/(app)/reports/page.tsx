@@ -114,8 +114,15 @@ export default function ReportsPage() {
         "Bill #": bill.id,
         "Date": format(new Date(bill.dateISO), 'yyyy-MM-dd HH:mm'),
         "Customer Name": bill.customerName || "N/A",
+        "Customer Phone": bill.customerPhone || "N/A",
+        "Customer Email": bill.customerEmail || "N/A",
+        "Customer Address": bill.customerAddress || "N/A",
+        "Items Purchased": items.map(i => `${i.name} (x${i.qty})`).join(', '),
+        "Subtotal": bill.subtotal,
+        "Discount": bill.discount,
+        "Tax Rate (%)": bill.taxRate,
+        "Tax Amount": bill.tax,
         "Total Amount": bill.total,
-        "Items Purchased": items.map(i => `${i.name} (x${i.qty})`).join(', ')
       }
     });
 
@@ -196,7 +203,7 @@ export default function ReportsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><PieIcon className="h-5 w-5" /> Top 5 Products by Sales</CardTitle>
             <CardDescription>See which products are your top performers.</CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent>
              <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
