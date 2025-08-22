@@ -8,7 +8,6 @@ import Link from "next/link";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   CardFooter
@@ -171,42 +170,45 @@ export default function BillDetailsPage() {
             font-size: var(--invoice-body-font-size);
             background-color: var(--invoice-background-color);
             color: var(--invoice-text-color);
+            border: 1px solid #e2e8f0;
         }
         #print-section * {
             color: var(--invoice-text-color);
+            font-family: Arial, Helvetica, sans-serif;
         }
         #print-section .invoice-primary-text {
             color: var(--invoice-primary-color);
         }
         #print-section .invoice-header {
             font-size: var(--invoice-header-font-size);
+            font-weight: bold;
         }
         #print-section .invoice-total {
             font-size: var(--invoice-total-font-size);
+            font-weight: bold;
         }
         #print-section .invoice-card-header {
-            background-color: var(--invoice-primary-color);
-            color: #ffffff;
-        }
-         #print-section .invoice-card-header * {
-            color: #ffffff;
-        }
-         #print-section .invoice-card-header .text-muted-foreground {
-            color: #ffffff !important;
-            opacity: 0.8;
+            background-color: var(--invoice-background-color);
+            border-bottom: 2px solid var(--invoice-primary-color);
         }
         #print-section .invoice-table-header {
-             background-color: var(--invoice-primary-color);
+             background-color: transparent;
+             border-bottom: 1px solid #e2e8f0;
         }
         #print-section .invoice-table-header th {
-            color: #ffffff;
+            color: var(--invoice-text-color);
+            font-weight: bold;
         }
         #print-section .text-muted-foreground {
           color: var(--invoice-text-color) !important;
-          opacity: 0.7;
+          opacity: 0.8;
         }
-
-
+        #print-section .invoice-footer {
+            background-color: var(--invoice-background-color);
+            border-top: 1px solid #e2e8f0;
+            color: var(--invoice-text-color);
+            opacity: 0.8;
+        }
         @media print {
             body * {
                 visibility: hidden;
@@ -219,6 +221,7 @@ export default function BillDetailsPage() {
                 left: 0;
                 top: 0;
                 width: 100%;
+                border: none !important;
             }
             .no-print {
                 display: none;
@@ -239,22 +242,31 @@ export default function BillDetailsPage() {
                 <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
             </div>
         </div>
-        <Card id="print-section" className="w-full max-w-4xl mx-auto">
+        <Card id="print-section" className="w-full max-w-4xl mx-auto shadow-none">
             <CardHeader className="invoice-card-header">
-                <div className="flex justify-between items-start">
-                    <div>
+                <div className="flex justify-between items-center">
+                     <div>
                          {invoiceLogo && (
-                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4 bg-white p-1 rounded-md" />
+                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4" />
                          )}
-                        <h2 className="font-bold invoice-header">{shop.name}</h2>
+                        <h2 className="invoice-header invoice-primary-text">{shop.name}</h2>
+                    </div>
+                    <div className="text-right">
+                        <CardTitle className="invoice-header">INVOICE</CardTitle>
+                        <p className="text-muted-foreground mt-1">#{bill.id}</p>
+                    </div>
+                </div>
+                <div className="flex justify-between items-start mt-8">
+                     <div>
+                        <p className="font-semibold">From:</p>
                         <p className="text-muted-foreground">{shop.address}</p>
                         <p className="text-muted-foreground">{shop.phone}</p>
                     </div>
                     <div className="text-right">
-                        <CardTitle className="invoice-header">Invoice</CardTitle>
-                        <CardDescription>#{bill.id}</CardDescription>
-                        <p className="text-muted-foreground mt-2">Date: {format(new Date(bill.dateISO), 'PPP')}</p>
-                         <p className="text-muted-foreground mt-2">To: {bill.customerName}</p>
+                        <p className="font-semibold">Bill To:</p>
+                        <p className="text-muted-foreground">{bill.customerName || 'Walk-in Customer'}</p>
+                        <p className="font-semibold mt-2">Date:</p>
+                        <p className="text-muted-foreground">{format(new Date(bill.dateISO), 'PPP')}</p>
                     </div>
                 </div>
             </CardHeader>
@@ -263,14 +275,14 @@ export default function BillDetailsPage() {
                     <TableHeader>
                         <TableRow className="invoice-table-header">
                             <TableHead>Item</TableHead>
-                            <TableHead className="text-center">Quantity</TableHead>
+                            <TableHead className="text-center">Qty</TableHead>
                             <TableHead className="text-right">Price</TableHead>
                             <TableHead className="text-right">Total</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {billItems?.map(item => (
-                            <TableRow key={item.id}>
+                            <TableRow key={item.id} className="border-b">
                                 <TableCell className="font-medium">{item.name}</TableCell>
                                 <TableCell className="text-center">{item.qty}</TableCell>
                                 <TableCell className="text-right">{formatCurrency(item.price, settings?.currency)}</TableCell>
@@ -280,10 +292,11 @@ export default function BillDetailsPage() {
                     </TableBody>
                 </Table>
             </CardContent>
-            <CardFooter>
-                 <div className="w-full space-y-2">
+             <CardFooter className="pt-6">
+                 <div className="w-full space-y-4">
                     <div className="flex justify-end">
                         <div className="w-full max-w-sm space-y-2">
+                             <div className="font-semibold text-lg border-t pt-4">Summary</div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Subtotal</span>
                                 <span>{formatCurrency(bill.subtotal, settings?.currency)}</span>
@@ -298,12 +311,15 @@ export default function BillDetailsPage() {
                                 <span className="text-muted-foreground">Tax</span>
                                 <span>{formatCurrency(bill.tax, settings?.currency)}</span>
                             </div>
-                            <hr className="my-2"/>
-                            <div className="flex justify-between font-bold invoice-total">
-                                <span>Total</span>
+                            <hr className="my-2 border-dashed"/>
+                            <div className="flex justify-between invoice-total invoice-primary-text">
+                                <span>Grand Total</span>
                                 <span>{formatCurrency(bill.total, settings?.currency)}</span>
                             </div>
                         </div>
+                    </div>
+                    <div className="text-center text-sm text-muted-foreground pt-8 invoice-footer pb-0">
+                         Thank you for your business!
                     </div>
                  </div>
             </CardFooter>
@@ -312,3 +328,5 @@ export default function BillDetailsPage() {
     </>
   )
 }
+
+    
