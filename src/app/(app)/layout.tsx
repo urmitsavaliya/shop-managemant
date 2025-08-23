@@ -11,6 +11,7 @@ import { BottomNav } from "@/components/app/bottom-nav";
 import { MainNav } from "@/components/app/main-nav";
 import { Button } from "@/components/ui/button";
 import { AppLockProvider } from "@/components/app/app-lock-provider";
+import { LockButton } from "@/components/app/lock-button";
 
 export default function AppLayout({ children }: PropsWithChildren) {
   return (
@@ -32,6 +33,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
               <ShopSwitcher />
             </div>
             <ModeToggle />
+            <LockButton />
             <Button variant="ghost" size="icon" asChild>
               <Link href="/settings">
                 <Settings className="h-5 w-5" />
