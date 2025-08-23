@@ -10,12 +10,9 @@ import { ShopSwitcher } from "@/components/app/shop-switcher";
 import { BottomNav } from "@/components/app/bottom-nav";
 import { MainNav } from "@/components/app/main-nav";
 import { Button } from "@/components/ui/button";
-import { AppLockProvider } from "@/components/app/app-lock-provider";
-import { LockButton } from "@/components/app/lock-button";
 
 export default function AppLayout({ children }: PropsWithChildren) {
   return (
-    <AppLockProvider>
       <div className="flex min-h-screen w-full flex-col bg-muted/40">
         <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6 z-40">
           <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
@@ -33,7 +30,6 @@ export default function AppLayout({ children }: PropsWithChildren) {
               <ShopSwitcher />
             </div>
             <ModeToggle />
-            <LockButton />
             <Button variant="ghost" size="icon" asChild>
               <Link href="/settings">
                 <Settings className="h-5 w-5" />
@@ -47,6 +43,5 @@ export default function AppLayout({ children }: PropsWithChildren) {
         </main>
         <BottomNav />
       </div>
-    </AppLockProvider>
   );
 }

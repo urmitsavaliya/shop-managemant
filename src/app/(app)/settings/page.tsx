@@ -72,19 +72,13 @@ export default function SettingsPage() {
         invoiceTotalFontSize: 18,
         invoiceLogoWidth: 100,
         invoiceLogoHeight: 100,
-        isAppLockEnabled: false,
-        appLockPin: "",
     }
   });
 
-  const isAppLockEnabled = form.watch('isAppLockEnabled');
 
   useEffect(() => {
     if (appSettings) {
-      form.reset({
-        ...appSettings,
-        appLockPin: appSettings.appLockPin ?? '', // Ensure value is not undefined
-      });
+      form.reset(appSettings);
     }
   }, [appSettings, form]);
 
@@ -92,7 +86,6 @@ export default function SettingsPage() {
     try {
       const valuesToSave: AppSettings = { 
         ...values, 
-        appLockPin: values.isAppLockEnabled ? values.appLockPin : "" // Clear PIN if lock is disabled
       };
       
       await db.settings.put(valuesToSave, 'app');
@@ -233,9 +226,9 @@ export default function SettingsPage() {
 
           <Card>
             <CardHeader>
-                <CardTitle>Security</CardTitle>
+                <CardTitle>Account</CardTitle>
                 <CardDescription>
-                    Manage your account and security settings.
+                    Manage your account settings.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -247,59 +240,8 @@ export default function SettingsPage() {
                     <div className="space-y-1">
                         <p className="text-sm font-medium leading-none">User</p>
                         <p className="text-sm text-muted-foreground">user@example.com</p>
-                        <Button variant="link" className="p-0 h-auto" asChild>
-                            <Link href="/auth/login">Log out</Link>
-                        </Button>
                     </div>
                 </div>
-                 <FormField
-                    control={form.control}
-                    name="isAppLockEnabled"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                            <div className="space-y-0.5">
-                                <FormLabel className="text-base">App Lock</FormLabel>
-                                <FormDescription>
-                                    Secure your app with a 4-digit PIN.
-                                </FormDescription>
-                            </div>
-                            <FormControl>
-                                <Switch
-                                    checked={field.value}
-                                    onCheckedChange={field.onChange}
-                                />
-                            </FormControl>
-                        </FormItem>
-                    )}
-                    />
-                {isAppLockEnabled && (
-                    <FormField
-                    control={form.control}
-                    name="appLockPin"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>4-Digit PIN</FormLabel>
-                        <FormControl>
-                            <Input 
-                                type="password" 
-                                placeholder="****" 
-                                maxLength={4}
-                                {...field}
-                                value={field.value ?? ''}
-                                onChange={(e) => {
-                                    const value = e.target.value.replace(/\D/g, '');
-                                    field.onChange(value);
-                                }}
-                            />
-                        </FormControl>
-                        <FormDescription>
-                            Enter a 4-digit numeric PIN to secure the app.
-                        </FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                )}
             </CardContent>
           </Card>
 

@@ -87,9 +87,5 @@ export const SettingsSchema = z.object({
   invoiceTotalFontSize: z.number().optional(),
   invoiceLogoWidth: z.number().optional(),
   invoiceLogoHeight: z.number().optional(),
-  isAppLockEnabled: z.boolean().default(false),
-  appLockPin: z.string().optional().refine(val => !val || /^\d{4}$/.test(val), {
-    message: "PIN must be exactly 4 digits",
-  }),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;
