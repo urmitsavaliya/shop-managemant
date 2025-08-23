@@ -71,7 +71,7 @@ export default function BillingPage() {
 
   const [docType, setDocType] = useState('Estimate');
   const [docNo, setDocNo] = useState('');
-  const [docDate, setDocDate] = useState(new Date());
+  const [docDate, setDocDate] = useState<Date | null>(null);
 
   const [customerName, setCustomerName] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
@@ -110,6 +110,7 @@ export default function BillingPage() {
   }, [currentShopId]);
 
   useEffect(() => {
+    setDocDate(new Date());
     generateDocNumber();
   }, [generateDocNumber]);
 
@@ -183,7 +184,7 @@ export default function BillingPage() {
   };
 
   const handleSaveBill = async () => {
-    if (!currentShopId || items.length === 0 || !items[0].name) {
+    if (!currentShopId || items.length === 0 || !items[0].name || !docDate) {
         toast.error("Cannot save empty bill or bill with empty items.");
         return;
     }
@@ -267,7 +268,7 @@ export default function BillingPage() {
              <div className='space-y-2'>
                 <Label>Estimate No.</Label>
                 <Input value={docNo} onChange={e => setDocNo(e.target.value)} />
-                <p className='text-sm text-muted-foreground'>Date: {docDate.toLocaleString()}</p>
+                <p className='text-sm text-muted-foreground'>Date: {docDate ? docDate.toLocaleString() : 'Loading...'}</p>
              </div>
           </div>
           
@@ -414,3 +415,5 @@ export default function BillingPage() {
     </div>
   );
 }
+
+    
