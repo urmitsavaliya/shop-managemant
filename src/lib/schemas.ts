@@ -79,6 +79,7 @@ export const SettingsSchema = z.object({
   theme: z.enum(["light", "dark", "system"]),
   currency: z.string().default("USD"),
   taxRate: z.number().min(0).max(100).default(0),
+  defaultDiscountPercentage: z.number().min(0).max(100).optional(),
   lowStockThreshold: z.number().int().min(0).default(10),
   invoiceLogo: z.string().optional(),
   invoicePrimaryColor: z.string().optional(),

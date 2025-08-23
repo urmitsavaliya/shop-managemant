@@ -75,6 +75,7 @@ export default function SettingsPage() {
         theme: 'system',
         currency: 'USD',
         taxRate: 0,
+        defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
         invoicePrimaryColor: '#0D6EFF',
@@ -186,39 +187,55 @@ export default function SettingsPage() {
                     )}
                   />
                   <FormField
-                  control={form.control}
-                  name="taxRate"
-                  render={({ field }) => (
+                    control={form.control}
+                    name="lowStockThreshold"
+                    render={({ field }) => (
                       <FormItem>
-                      <FormLabel>Default Tax Rate (%)</FormLabel>
-                      <FormControl>
-                          <Input type="number" placeholder="8.25" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
-                      </FormControl>
-                       <FormDescription>This can be overridden during billing.</FormDescription>
-                      <FormMessage />
+                        <FormLabel>Low Stock Threshold</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="10" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
+                        </FormControl>
+                        <FormDescription>
+                          Alerts for products below this stock level.
+                        </FormDescription>
+                        <FormMessage />
                       </FormItem>
-                  )}
+                    )}
                   />
               </div>
-              <FormField
-                control={form.control}
-                name="lowStockThreshold"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Low Stock Threshold</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="10" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
-                    </FormControl>
-                     <FormDescription>
-                       Get alerts for products that fall below this stock level.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="taxRate"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Default Tax Rate (%)</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
+                        </FormControl>
+                        <FormDescription>Default tax rate for billing.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="defaultDiscountPercentage"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Default Discount (%)</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
+                        </FormControl>
+                        <FormDescription>Default discount for billing items.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                  />
+              </div>
             </CardContent>
             <CardFooter className="border-t px-6 py-4">
-                <Button type="submit">Save</Button>
+                <Button type="submit">Save General</Button>
             </CardFooter>
           </Card>
           

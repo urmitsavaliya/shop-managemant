@@ -32,6 +32,7 @@ db.on('populate', async () => {
         theme: 'system',
         currency: 'USD',
         taxRate: 8.25,
+        defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
         invoicePrimaryColor: '#000000',

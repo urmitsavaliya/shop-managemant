@@ -43,21 +43,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const initialItem: Omit<BillItem, 'id' | 'billId'> = {
-  name: '',
-  hsnSac: '',
-  qty: 1,
-  unit: 'Pcs',
-  price: 0,
-  discountPercentage: 0,
-  gstPercentage: 0,
-  taxableAmount: 0,
-  cgstAmount: 0,
-  sgstAmount: 0,
-  lineTotal: 0,
-  productId: crypto.randomUUID()
-};
-
 const units = ["Pcs", "Dzn", "Pair", "Per", "Box", "Kg", "Mtr"];
 
 export default function BillingPage() {
@@ -65,7 +50,24 @@ export default function BillingPage() {
   const { currentShopId } = useAppStore();
 
   const products = useLiveQuery(() => currentShopId ? db.products.where('shopId').equals(currentShopId).toArray() : [], [currentShopId]);
+  const settings = useLiveQuery(() => db.settings.get('app'), []);
   const [openCombobox, setOpenCombobox] = useState<number | null>(null);
+  
+  const initialItem = useMemo((): Omit<BillItem, 'id' | 'billId'> => ({
+    name: '',
+    hsnSac: '',
+    qty: 1,
+    unit: 'Pcs',
+    price: 0,
+    discountPercentage: settings?.defaultDiscountPercentage || 0,
+    gstPercentage: settings?.taxRate || 0,
+    taxableAmount: 0,
+    cgstAmount: 0,
+    sgstAmount: 0,
+    lineTotal: 0,
+    productId: crypto.randomUUID()
+  }), [settings]);
+
 
   const [docType, setDocType] = useState('Estimate');
   const [docNo, setDocNo] = useState('');
@@ -73,7 +75,8 @@ export default function BillingPage() {
 
   const [customerName, setCustomerName] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerPhone, setCustomerPhone] useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
   const [customerGstin, setCustomerGstin] = useState('');
 
   const [items, setItems] = useState<Omit<BillItem, 'id' | 'billId'>[]>([initialItem]);
@@ -158,7 +161,8 @@ export default function BillingPage() {
       name: product.name,
       hsnSac: product.sku || '', // Assuming HSN/SAC is stored in sku
       price: product.price,
-      gstPercentage: product.gstPercentage || 0
+      gstPercentage: product.gstPercentage || settings?.taxRate || 0,
+      discountPercentage: currentItem.discountPercentage // Keep existing discount or you could use a product default
     };
 
     setItems(updatedItems);
@@ -201,7 +205,7 @@ export default function BillingPage() {
                 shopId: currentShopId,
                 customerName: customerName,
                 customerPhone: customerPhone,
-                customerEmail: "",
+                customerEmail: customerEmail,
                 customerAddress: customerAddress,
                 customerGstin: customerGstin,
                 dateISO: docDate.toISOString(),
@@ -273,8 +277,9 @@ export default function BillingPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input placeholder="Name" value={customerName} onChange={e => setCustomerName(e.target.value)} />
                 <Input placeholder="Contact No" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} />
-                <Input placeholder="Address" value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} className="md:col-span-2"/>
+                <Input placeholder="Email" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} />
                 <Input placeholder="Customer GSTIN (Optional)" value={customerGstin} onChange={e => setCustomerGstin(e.target.value)} />
+                <Input placeholder="Address" value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} className="md:col-span-2"/>
             </div>
           </div>
 
