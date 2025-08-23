@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatCurrency, getContrastingTextColor, formatIndianCurrency, numberToWords } from "@/lib/utils"
+import { formatIndianCurrency, numberToWords } from "@/lib/utils"
 
 export function InvoicePreview() {
   const form = useFormContext<z.infer<typeof SettingsSchema>>()
@@ -24,14 +24,19 @@ export function InvoicePreview() {
 
   const {
     invoiceLogo,
+    companyName,
+    companyAddress,
+    companyEmail,
+    companyPhone,
+    companyGstin,
    } = watchedValues;
 
   const companyInfo = {
-    name: "CROWDNIXS INDUSTRIES LIMITED",
-    address: "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
-    email: "crowdnixs.ind@gmail.com",
-    phone: "9909895354",
-    gstin: "24-Gujarat"
+    name: companyName || "CROWDNIXS INDUSTRIES LIMITED",
+    address: companyAddress || "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
+    email: companyEmail || "crowdnixs.ind@gmail.com",
+    phone: companyPhone || "9909895354",
+    gstin: companyGstin || "24-Gujarat"
   }
 
   const mockBill = {
@@ -129,18 +134,6 @@ export function InvoicePreview() {
                                     <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.price)}</TableCell>
                                     <TableCell className="border border-black p-1 text-right">{item.discountPercentage}%</TableCell>
                                     <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.lineTotal)}</TableCell>
-                                </TableRow>
-                            ))}
-                             {Array.from({ length: Math.max(0, 5 - mockBillItems.length) }).map((_, i) => (
-                                <TableRow key={`blank-${i}`} className="border-black h-9">
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>

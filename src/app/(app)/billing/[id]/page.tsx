@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { Printer, ArrowLeft } from "lucide-react"
-import { formatCurrency, formatIndianCurrency, numberToWords } from "@/lib/utils"
+import { formatIndianCurrency, numberToWords } from "@/lib/utils"
 import { format } from 'date-fns';
 
 export default function BillDetailsPage() {
