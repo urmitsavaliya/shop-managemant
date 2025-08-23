@@ -54,6 +54,12 @@ export default function BillDetailsPage() {
     <>
     <style>{`
         @media print {
+            body, html {
+              width: 210mm;
+              height: 297mm;
+              margin: 0;
+              padding: 0;
+            }
             body * {
                 visibility: hidden;
             }
@@ -67,11 +73,25 @@ export default function BillDetailsPage() {
                 width: 100%;
                 border: none !important;
                 margin: 0;
-                padding: 0;
+                padding: 15px; /* Add some padding for print */
+                box-sizing: border-box;
+                font-size: 10px; /* Smaller font for print */
             }
             .no-print {
                 display: none;
             }
+            h1 { font-size: 16px; }
+            h2 { font-size: 14px; }
+            h3 { font-size: 12px; }
+            p, span, strong, td, th { font-size: 9px; line-height: 1.2; }
+            .p-1 { padding: 2px !important; }
+            .p-2 { padding: 4px !important; }
+            .p-8 { padding: 15px !important; }
+            .text-xs { font-size: 8px !important; }
+            .text-sm { font-size: 9px !important; }
+            .text-lg { font-size: 12px !important; }
+            .text-2xl { font-size: 16px !important; }
+            .mb-10 { margin-bottom: 2.5rem !important; }
         }
     `}</style>
     <div className="space-y-4">
@@ -160,19 +180,6 @@ export default function BillDetailsPage() {
                                     <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.lineTotal)}</TableCell>
                                 </TableRow>
                             ))}
-                             {/* Blank rows to fill page */}
-                             {Array.from({ length: Math.max(0, 15 - billItems.length) }).map((_, i) => (
-                                <TableRow key={`blank-${i}`} className="border-black h-9">
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                    <TableCell className="border border-black"></TableCell>
-                                </TableRow>
-                            ))}
                         </TableBody>
                     </Table>
                 </section>
@@ -240,5 +247,3 @@ export default function BillDetailsPage() {
     </>
   )
 }
-
-    
