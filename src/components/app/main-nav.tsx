@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/products", label: "Inventory" },
-  { href: "/billing", label: "Billing" },
+  { href: "/billing/list", label: "Billing" },
   { href: "/reports", label: "Reports" },
 ];
 
@@ -26,7 +26,7 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
           href={item.href}
           className={cn(
             "text-sm font-medium transition-colors hover:text-primary",
-            pathname.startsWith(item.href) ? "text-primary" : "text-muted-foreground"
+            pathname.startsWith(item.href.split('/')[1]) ? "text-primary" : "text-muted-foreground"
           )}
         >
           {item.label}
@@ -35,5 +35,3 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
     </nav>
   );
 }
-
-    

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/products", label: "Inventory", icon: Package },
-  { href: "/billing", label: "Billing", icon: CreditCard },
+  { href: "/billing/list", label: "Billing", icon: CreditCard },
   { href: "/reports", label: "Reports", icon: LineChart },
 ];
 
@@ -30,7 +30,7 @@ export function BottomNav() {
             href={href}
             className={cn(
               "flex flex-col items-center justify-center gap-1 text-muted-foreground transition-all hover:text-primary",
-              (pathname === href || (href !== '/dashboard' && pathname.startsWith(href))) ? "text-primary" : ""
+              (pathname.startsWith('/billing') && href.startsWith('/billing')) || (pathname === href) ? "text-primary" : ""
             )}
           >
             <Icon className="h-5 w-5" />
@@ -41,5 +41,3 @@ export function BottomNav() {
     </nav>
   );
 }
-
-    
