@@ -32,21 +32,10 @@ import { useEffect, useRef } from "react"
 import Image from "next/image"
 import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { getContrastingTextColor } from "@/lib/utils"
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "next-themes"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Link from "next/link"
-import { ColorPicker } from "@/components/ui/color-picker"
-
-const invoiceThemes = [
-    { name: 'Default', primary: '#0D6EFF', background: '#ffffff' },
-    { name: 'Ocean', primary: '#0077b6', background: '#f0f8ff' },
-    { name: 'Forest', primary: '#2d6a4f', background: '#f4fbf7' },
-    { name: 'Sunrise', primary: '#e56b6f', background: '#fff8f7' },
-    { name: 'Charcoal', primary: '#343a40', background: '#f8f9fa' },
-    { name: 'Midnight', primary: '#ffffff', background: '#000000' },
-]
 
 const currencies = [
     { value: 'USD', label: 'USD - United States Dollar' },
@@ -78,9 +67,6 @@ export default function SettingsPage() {
         defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
-        invoicePrimaryColor: '#0D6EFF',
-        invoiceBackgroundColor: '#ffffff',
-        invoiceTextColor: '#000000',
         invoiceHeaderFontSize: 24,
         invoiceBodyFontSize: 14,
         invoiceTotalFontSize: 18,
@@ -104,10 +90,8 @@ export default function SettingsPage() {
 
   async function onSubmit(values: z.infer<typeof SettingsSchema>) {
     try {
-      const textColor = getContrastingTextColor(values.invoiceBackgroundColor ?? '#ffffff');
       const valuesToSave: AppSettings = { 
         ...values, 
-        invoiceTextColor: textColor,
         appLockPin: values.isAppLockEnabled ? values.appLockPin : "" // Clear PIN if lock is disabled
       };
       
@@ -130,21 +114,6 @@ export default function SettingsPage() {
     }
   };
   
-  const applyTheme = (theme: { primary: string; background: string; }) => {
-    form.setValue('invoicePrimaryColor', theme.primary);
-    form.setValue('invoiceBackgroundColor', theme.background);
-  };
-  
-  useEffect(() => {
-      const subscription = form.watch((value, { name }) => {
-        if (name === 'invoiceBackgroundColor' && value.invoiceBackgroundColor) {
-          const newTextColor = getContrastingTextColor(value.invoiceBackgroundColor);
-          form.setValue('invoiceTextColor', newTextColor);
-        }
-      });
-      return () => subscription.unsubscribe();
-  }, [form]);
-
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-6">
       <div className="space-y-0.5">
@@ -393,53 +362,7 @@ export default function SettingsPage() {
                       )}
                       />
                  </div>
-                 <div>
-                    <FormLabel>Invoice Theme</FormLabel>
-                     <div className="flex flex-wrap gap-2 pt-2">
-                        {invoiceThemes.map(theme => (
-                            <button type="button" key={theme.name} onClick={() => applyTheme(theme)} className="rounded-md border-2 border-transparent focus:border-ring focus:outline-none">
-                                <div className="flex items-center gap-2 p-2 rounded-md border" style={{backgroundColor: theme.background}}>
-                                    <div className="h-5 w-5 rounded-full" style={{backgroundColor: theme.primary}}></div>
-                                    <span className="text-sm" style={{color: getContrastingTextColor(theme.background)}}>{theme.name}</span>
-                                </div>
-                            </button>
-                        ))}
-                     </div>
-                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="invoicePrimaryColor"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Primary Color</FormLabel>
-                        <FormControl>
-                           <ColorPicker 
-                             color={field.value ?? ''}
-                             onChange={field.onChange}
-                           />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                   <FormField
-                    control={form.control}
-                    name="invoiceBackgroundColor"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Background Color</FormLabel>
-                        <FormControl>
-                            <ColorPicker 
-                             color={field.value ?? ''}
-                             onChange={field.onChange}
-                           />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <FormField
                       control={form.control}
