@@ -5,7 +5,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
-import { BillItem } from '@/lib/schemas';
+import { BillItem, Product } from '@/lib/schemas';
 import { useAppStore } from '@/store/app';
 import { toast } from 'sonner';
 import {
@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { X, PlusCircle, Save } from 'lucide-react';
+import { X, PlusCircle, Save, ChevronsUpDown } from 'lucide-react';
 import { numberToWords, formatIndianCurrency, formatCurrency } from '@/lib/utils';
 import {
   AlertDialog,
@@ -39,6 +39,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const initialItem: Omit<BillItem, 'id' | 'billId'> = {
@@ -61,6 +63,9 @@ const units = ["Pcs", "Dzn", "Pair", "Per", "Box", "Kg", "Mtr"];
 export default function BillingPage() {
   const router = useRouter();
   const { currentShopId } = useAppStore();
+
+  const products = useLiveQuery(() => currentShopId ? db.products.where('shopId').equals(currentShopId).toArray() : [], [currentShopId]);
+  const [openCombobox, setOpenCombobox] = useState<number | null>(null);
 
   const [docType, setDocType] = useState('Estimate');
   const [docNo, setDocNo] = useState('');
@@ -107,9 +112,10 @@ export default function BillingPage() {
 
   const calculateTotals = useCallback((currentItems: typeof items) => {
     return currentItems.map(item => {
-      const taxableAmount = (item.qty * item.price) * (1 - item.discountPercentage / 100);
-      const cgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
-      const sgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
+      const taxableAmount = (item.qty * item.price) * (1 - (item.discountPercentage || 0) / 100);
+      const gstRate = item.gstPercentage || 0;
+      const cgstAmount = taxableAmount * (gstRate / 2 / 100);
+      const sgstAmount = taxableAmount * (gstRate / 2 / 100);
       const lineTotal = taxableAmount + cgstAmount + sgstAmount;
       return { ...item, taxableAmount, cgstAmount, sgstAmount, lineTotal };
     });
@@ -117,16 +123,17 @@ export default function BillingPage() {
 
   const { subTotal, totalTax, grandTotal, amountInWords } = useMemo(() => {
     const calculatedItems = calculateTotals(items);
-    const subTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-    const totalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
-    const grandTotal = subTotal + totalTax + roundOff;
-    const amountInWords = numberToWords(Math.round(grandTotal));
+    const subTotalVal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+    const totalTaxVal = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
+    const grandTotalVal = subTotalVal + totalTaxVal + roundOff;
+    const amountInWordsVal = numberToWords(Math.round(grandTotalVal));
 
-    return { subTotal, totalTax, grandTotal, amountInWords };
+    return { subTotal: subTotalVal, totalTax: totalTaxVal, grandTotal: grandTotalVal, amountInWords: amountInWordsVal };
   }, [items, roundOff, calculateTotals]);
 
   useEffect(() => {
       const newItems = calculateTotals(items);
+      // Basic deep comparison to prevent infinite loops
       if (JSON.stringify(newItems) !== JSON.stringify(items)) {
           setItems(newItems);
       }
@@ -137,16 +144,27 @@ export default function BillingPage() {
     const updatedItems = [...items];
     const item = { ...updatedItems[index], [field]: value };
     
-    // Recalculate derived values
-    const taxableAmount = (item.qty * item.price) * (1 - item.discountPercentage / 100);
-    const cgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
-    const sgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
-    const lineTotal = taxableAmount + cgstAmount + sgstAmount;
-
-    updatedItems[index] = { ...item, taxableAmount, cgstAmount, sgstAmount, lineTotal };
+    updatedItems[index] = item;
     setItems(updatedItems);
   };
   
+  const handleProductSelect = (index: number, product: Product) => {
+    const updatedItems = [...items];
+    const currentItem = updatedItems[index];
+
+    updatedItems[index] = {
+      ...currentItem,
+      productId: product.id!,
+      name: product.name,
+      hsnSac: product.sku || '', // Assuming HSN/SAC is stored in sku
+      price: product.price,
+      gstPercentage: product.gstPercentage || 0
+    };
+
+    setItems(updatedItems);
+    setOpenCombobox(null);
+  }
+
   const addNewItem = () => {
     setItems([...items, { ...initialItem, productId: crypto.randomUUID() }]);
   };
@@ -161,8 +179,8 @@ export default function BillingPage() {
   };
 
   const handleSaveBill = async () => {
-    if (!currentShopId || items.length === 0) {
-        toast.error("Cannot save empty bill.");
+    if (!currentShopId || items.length === 0 || !items[0].name) {
+        toast.error("Cannot save empty bill or bill with empty items.");
         return;
     }
 
@@ -170,27 +188,32 @@ export default function BillingPage() {
         const billId = await db.transaction('rw', db.bills, db.billItems, async () => {
             const calculatedItems = calculateTotals(items);
             const finalSubTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+            const finalDiscount = calculatedItems.reduce((acc, item) => (item.qty * item.price) - item.taxableAmount, 0);
             const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
             const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
+             // Simplified total tax rate
+            const totalTaxable = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+            const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
+
 
             const newBill = {
                 id: docNo,
                 shopId: currentShopId,
                 customerName: customerName,
                 customerPhone: customerPhone,
-                customerEmail: "", // Not in new form
+                customerEmail: "",
                 customerAddress: customerAddress,
                 customerGstin: customerGstin,
                 dateISO: docDate.toISOString(),
-                subtotal: finalSubTotal,
-                discount: finalSubTotal - calculatedItems.reduce((acc,item) => acc + item.taxableAmount,0), // This is complex, lets store total discount amount
+                subtotal: finalSubTotal + finalDiscount,
+                discount: finalDiscount,
                 tax: finalTotalTax,
                 total: finalGrandTotal,
                 roundOff: roundOff,
                 termsAndConditions: terms,
-                taxRate: 0, // Not used per item
+                taxRate: effectiveTaxRate,
             };
-            await db.bills.add(newBill);
+            await db.bills.add(newBill as any);
 
             const billItemsToAdd = calculatedItems.map(item => ({
                 id: crypto.randomUUID(),
@@ -279,7 +302,40 @@ export default function BillingPage() {
                 {items.map((item, index) => (
                   <TableRow key={item.productId}>
                     <TableCell>{index + 1}</TableCell>
-                    <TableCell><Input value={item.name} onChange={e => handleItemChange(index, 'name', e.target.value)} /></TableCell>
+                    <TableCell>
+                      <Popover open={openCombobox === index} onOpenChange={(isOpen) => setOpenCombobox(isOpen ? index : null)}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={openCombobox === index}
+                            className="w-full justify-between"
+                          >
+                            {item.name || "Select product..."}
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[300px] p-0">
+                           <Command>
+                            <CommandInput placeholder="Search product..." />
+                            <CommandList>
+                                <CommandEmpty>No product found.</CommandEmpty>
+                                <CommandGroup>
+                                  {(products ?? []).map((product) => (
+                                    <CommandItem
+                                      key={product.id}
+                                      value={product.name}
+                                      onSelect={() => handleProductSelect(index, product)}
+                                    >
+                                      {product.name}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                            </CommandList>
+                           </Command>
+                        </PopoverContent>
+                      </Popover>
+                    </TableCell>
                     <TableCell><Input value={item.hsnSac} onChange={e => handleItemChange(index, 'hsnSac', e.target.value)} /></TableCell>
                     <TableCell><Input type="number" value={item.qty} onChange={e => handleItemChange(index, 'qty', parseFloat(e.target.value) || 0)} className="w-16" /></TableCell>
                     <TableCell>

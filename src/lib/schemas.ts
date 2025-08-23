@@ -21,6 +21,7 @@ export const ProductSchema = z.object({
   sku: z.string().optional(),
   barcode: z.string().optional(),
   imageUrl: z.string().optional(),
+  gstPercentage: z.number().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });
@@ -94,5 +95,3 @@ export const SettingsSchema = z.object({
   }),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;
-
-    

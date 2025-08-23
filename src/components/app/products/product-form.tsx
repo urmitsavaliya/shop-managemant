@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -38,6 +37,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
         ...product,
         price: product.price ?? 0,
         quantity: product.quantity ?? 0,
+        gstPercentage: product.gstPercentage ?? 0,
     } : {
       name: "",
       price: 0,
@@ -46,6 +46,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
       brand: "",
       sku: "",
       barcode: "",
+      gstPercentage: 0,
     },
   })
 
@@ -167,7 +168,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
             name="sku"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>SKU</FormLabel>
+                <FormLabel>HSN / SKU</FormLabel>
                 <FormControl>
                     <Input placeholder="SHIRT-BLK-LG" {...field} />
                 </FormControl>
@@ -189,6 +190,20 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
             )}
             />
         </div>
+        <FormField
+          control={form.control}
+          name="gstPercentage"
+          render={({ field }) => (
+              <FormItem>
+              <FormLabel>GST %</FormLabel>
+              <FormControl>
+                  <Input type="number" placeholder="18" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
+              </FormControl>
+              <FormMessage />
+              </FormItem>
+          )}
+        />
+
 
         <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
