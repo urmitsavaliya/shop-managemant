@@ -40,11 +40,12 @@ export default function BillDetailsPage() {
   }
   
   const companyInfo = {
-    name: "CROWDNIXS INDUSTRIES LIMITED",
-    address: "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
-    email: "crowdnixs.ind@gmail.com",
-    phone: "9909895354",
-    gstin: "24-Gujarat"
+    name: settings.companyName || "CROWDNIXS INDUSTRIES LIMITED",
+    address: settings.companyAddress || "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
+    email: settings.companyEmail || "crowdnixs.ind@gmail.com",
+    phone: settings.companyPhone || "9909895354",
+    gstin: settings.companyGstin || "24-Gujarat",
+    state: settings.companyState || "Gujarat"
   }
 
   const grandTotal = bill.subtotal - bill.discount + bill.tax
@@ -138,7 +139,7 @@ export default function BillDetailsPage() {
                             <p className="text-sm"><strong>Date:</strong> {format(new Date(bill.dateISO), 'dd-MM-yyyy, hh:mm a')}</p>
                         </div>
                         <div className="p-2 w-1/2">
-                             <p className="text-sm"><strong>e-Way Bill No:</strong></p>
+                             <p className="text-sm"><strong>Place of Supply:</strong> {companyInfo.state}</p>
                              <p className="text-sm"><strong>Date:</strong></p>
                         </div>
                     </div>
@@ -149,6 +150,7 @@ export default function BillDetailsPage() {
                             <p>{bill.customerAddress}</p>
                             <p>Contact: {bill.customerPhone}</p>
                             {bill.customerGstin && <p>GSTIN: {bill.customerGstin}</p>}
+                            {bill.customerState && <p>State: {bill.customerState}</p>}
                         </div>
                     </div>
                 </section>

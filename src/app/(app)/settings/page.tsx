@@ -24,6 +24,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { useLiveQuery } from "dexie-react-hooks"
 import { db } from "@/lib/db"
 import { AppSettings, SettingsSchema } from "@/lib/schemas"
@@ -67,11 +68,6 @@ export default function SettingsPage() {
         defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
-        invoiceHeaderFontSize: 24,
-        invoiceBodyFontSize: 14,
-        invoiceTotalFontSize: 18,
-        invoiceLogoWidth: 100,
-        invoiceLogoHeight: 100,
     }
   });
 
@@ -196,9 +192,87 @@ export default function SettingsPage() {
                   />
               </div>
             </CardContent>
-            <CardFooter className="border-t px-6 py-4">
-                <Button type="submit">Save General</Button>
-            </CardFooter>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Company Information</CardTitle>
+              <CardDescription>
+                This information will appear on your invoices.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="companyName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Name</FormLabel>
+                    <FormControl><Input placeholder="Your Company LLC" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="companyAddress"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Address</FormLabel>
+                    <FormControl><Textarea placeholder="123 Business Rd, Suite 100" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="companyEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl><Input type="email" placeholder="contact@yourcompany.com" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="companyPhone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone</FormLabel>
+                      <FormControl><Input placeholder="+1 (234) 567-890" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="companyGstin"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>GSTIN</FormLabel>
+                      <FormControl><Input placeholder="Your GSTIN" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="companyState"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>State</FormLabel>
+                      <FormControl><Input placeholder="Your State" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </CardContent>
           </Card>
           
           <Card>
@@ -250,7 +324,7 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>Invoice Customization</CardTitle>
               <CardDescription>
-                Personalize your invoices with a logo, custom colors, and font sizes.
+                Personalize your invoices with a logo.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
@@ -276,76 +350,6 @@ export default function SettingsPage() {
                     </FormItem>
                   )}
                 />
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                     <FormField
-                      control={form.control}
-                      name="invoiceLogoWidth"
-                      render={({ field }) => (
-                          <FormItem>
-                          <FormLabel>Logo Width (px)</FormLabel>
-                          <FormControl>
-                              <Input type="number" placeholder="100" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
-                          </FormControl>
-                          <FormMessage />
-                          </FormItem>
-                      )}
-                      />
-                       <FormField
-                      control={form.control}
-                      name="invoiceLogoHeight"
-                      render={({ field }) => (
-                          <FormItem>
-                          <FormLabel>Logo Height (px)</FormLabel>
-                          <FormControl>
-                              <Input type="number" placeholder="100" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
-                          </FormControl>
-                          <FormMessage />
-                          </FormItem>
-                      )}
-                      />
-                 </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <FormField
-                      control={form.control}
-                      name="invoiceHeaderFontSize"
-                      render={({ field }) => (
-                          <FormItem>
-                          <FormLabel>Header Font Size (px)</FormLabel>
-                          <FormControl>
-                              <Input type="number" placeholder="24" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
-                          </FormControl>
-                          <FormMessage />
-                          </FormItem>
-                      )}
-                      />
-                  <FormField
-                    control={form.control}
-                    name="invoiceBodyFontSize"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Body Font Size (px)</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="14" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                   <FormField
-                    control={form.control}
-                    name="invoiceTotalFontSize"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Total Font Size (px)</FormLabel>
-                        <FormControl>
-                          <Input type="number" placeholder="18" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 14)} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
               </div>
               <div className="rounded-lg p-4 bg-muted/40 border">
                 <h3 className="mb-4 text-sm font-medium text-center text-muted-foreground">Live Preview</h3>

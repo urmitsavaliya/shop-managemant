@@ -35,11 +35,12 @@ db.on('populate', async () => {
         defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
-        invoiceHeaderFontSize: 24,
-        invoiceBodyFontSize: 14,
-        invoiceTotalFontSize: 18,
-        invoiceLogoWidth: 100,
-        invoiceLogoHeight: 100,
+        companyName: 'CROWDNIXS INDUSTRIES LIMITED',
+        companyAddress: '203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015',
+        companyEmail: 'crowdnixs.ind@gmail.com',
+        companyPhone: '9909895354',
+        companyGstin: '24-Gujarat',
+        companyState: 'Gujarat',
     });
 
     const shopId = crypto.randomUUID();

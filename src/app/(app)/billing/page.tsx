@@ -78,18 +78,20 @@ export default function BillingPage() {
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerGstin, setCustomerGstin] = useState('');
+  const [customerState, setCustomerState] = useState('');
 
   const [items, setItems] = useState<Omit<BillItem, 'id' | 'billId'>[]>([initialItem]);
   const [roundOff, setRoundOff] = useState(0);
   const [terms, setTerms] = useState("1. Subject to Ahmedabad Jurisdiction.\n2. Our responsibility ceases as soon as the goods leave our premises.\n3. Goods once sold will not be taken back or exchanged.");
 
-  const companyInfo = {
-    name: "CROWDNIXS INDUSTRIES LIMITED",
-    address: "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
-    email: "crowdnixs.ind@gmail.com",
-    phone: "9909895354",
-    gstin: "24-Gujarat"
-  };
+  const companyInfo = useMemo(() => ({
+    name: settings?.companyName || "CROWDNIXS INDUSTRIES LIMITED",
+    address: settings?.companyAddress || "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
+    email: settings?.companyEmail || "crowdnixs.ind@gmail.com",
+    phone: settings?.companyPhone || "9909895354",
+    gstin: settings?.companyGstin || "24-Gujarat",
+    state: settings?.companyState || "Gujarat"
+  }), [settings]);
 
   const generateDocNumber = useCallback(async () => {
     if (!currentShopId) return;
@@ -209,6 +211,7 @@ export default function BillingPage() {
                 customerEmail: customerEmail,
                 customerAddress: customerAddress,
                 customerGstin: customerGstin,
+                customerState: customerState,
                 dateISO: docDate.toISOString(),
                 subtotal: finalSubTotal + finalDiscount,
                 discount: finalDiscount,
@@ -280,6 +283,7 @@ export default function BillingPage() {
                 <Input placeholder="Contact No" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} />
                 <Input placeholder="Email" value={customerEmail} onChange={e => setCustomerEmail(e.target.value)} />
                 <Input placeholder="Customer GSTIN (Optional)" value={customerGstin} onChange={e => setCustomerGstin(e.target.value)} />
+                 <Input placeholder="State" value={customerState} onChange={e => setCustomerState(e.target.value)} />
                 <Input placeholder="Address" value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} className="md:col-span-2"/>
             </div>
           </div>
@@ -415,5 +419,3 @@ export default function BillingPage() {
     </div>
   );
 }
-
-    
