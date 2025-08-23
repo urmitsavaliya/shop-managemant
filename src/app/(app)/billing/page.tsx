@@ -1,11 +1,11 @@
 
 "use client"
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
-import { Product } from '@/lib/schemas';
+import { BillItem } from '@/lib/schemas';
 import { useAppStore } from '@/store/app';
 import { toast } from 'sonner';
 import {
@@ -13,7 +13,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardFooter
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,8 +25,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Search, X, Plus, Minus, Percent, Receipt, User as UserIcon, List } from 'lucide-react';
-import { formatCurrency } from '@/lib/utils';
+import { X, PlusCircle, Save } from 'lucide-react';
+import { numberToWords, formatIndianCurrency, formatCurrency } from '@/lib/utils';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,340 +38,307 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-interface CartItem extends Product {
-  qty: number;
-}
+const initialItem: Omit<BillItem, 'id' | 'billId'> = {
+  name: '',
+  hsnSac: '',
+  qty: 1,
+  unit: 'Pcs',
+  price: 0,
+  discountPercentage: 0,
+  gstPercentage: 0,
+  taxableAmount: 0,
+  cgstAmount: 0,
+  sgstAmount: 0,
+  lineTotal: 0,
+  productId: crypto.randomUUID()
+};
+
+const units = ["Pcs", "Dzn", "Pair", "Per", "Box", "Kg", "Mtr"];
 
 export default function BillingPage() {
   const router = useRouter();
   const { currentShopId } = useAppStore();
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [discount, setDiscount] = useState(0);
-  const [taxRate, setTaxRate] = useState(0);
+  const [docType, setDocType] = useState('Estimate');
+  const [docNo, setDocNo] = useState('');
+  const [docDate, setDocDate] = useState(new Date());
+
   const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerGstin, setCustomerGstin] = useState('');
 
+  const [items, setItems] = useState<Omit<BillItem, 'id' | 'billId'>[]>([initialItem]);
+  const [roundOff, setRoundOff] = useState(0);
+  const [terms, setTerms] = useState("1. Subject to Ahmedabad Jurisdiction.\n2. Our responsibility ceases as soon as the goods leave our premises.\n3. Goods once sold will not be taken back or exchanged.");
 
-  const settings = useLiveQuery(() => db.settings.get('app'), []);
-  const currency = settings?.currency ?? 'USD';
+  const companyInfo = {
+    name: "CROWDNIXS INDUSTRIES LIMITED",
+    address: "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
+    email: "crowdnixs.ind@gmail.com",
+    phone: "9909895354",
+    gstin: "24-Gujarat"
+  };
+
+  const generateDocNumber = useCallback(async () => {
+    if (!currentShopId) return;
+    const today = new Date();
+    const financialYear = today.getMonth() >= 3 ? `${today.getFullYear()}-${(today.getFullYear() + 1).toString().slice(-2)}` : `${today.getFullYear() - 1}-${today.getFullYear().toString().slice(-2)}`;
+    
+    const yearStart = new Date(today.getFullYear(), 3, 1);
+    if (today.getMonth() < 3) {
+      yearStart.setFullYear(today.getFullYear() - 1);
+    }
+
+    const billsThisYear = await db.bills
+      .where('shopId').equals(currentShopId)
+      .and(bill => new Date(bill.dateISO) >= yearStart)
+      .count();
+
+    setDocNo(`${financialYear}/${(billsThisYear + 1).toString().padStart(4, '0')}`);
+  }, [currentShopId]);
 
   useEffect(() => {
-    if (settings?.taxRate) {
-      setTaxRate(settings.taxRate);
-    }
-  }, [settings?.taxRate]);
+    generateDocNumber();
+  }, [generateDocNumber]);
 
-  const products = useLiveQuery(
-    () => {
-      if (!currentShopId || !searchTerm) return [];
-      return db.products
-        .where('shopId').equals(currentShopId)
-        .and(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()) || p.sku?.toLowerCase().includes(searchTerm.toLowerCase()) || p.barcode?.includes(searchTerm))
-        .limit(10)
-        .toArray();
-    },
-    [currentShopId, searchTerm],
-    []
-  );
+  const calculateTotals = useCallback((currentItems: typeof items) => {
+    return currentItems.map(item => {
+      const taxableAmount = (item.qty * item.price) * (1 - item.discountPercentage / 100);
+      const cgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
+      const sgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
+      const lineTotal = taxableAmount + cgstAmount + sgstAmount;
+      return { ...item, taxableAmount, cgstAmount, sgstAmount, lineTotal };
+    });
+  }, []);
+
+  const { subTotal, totalTax, grandTotal, amountInWords } = useMemo(() => {
+    const calculatedItems = calculateTotals(items);
+    const subTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+    const totalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
+    const grandTotal = subTotal + totalTax + roundOff;
+    const amountInWords = numberToWords(Math.round(grandTotal));
+
+    return { subTotal, totalTax, grandTotal, amountInWords };
+  }, [items, roundOff, calculateTotals]);
+
+  useEffect(() => {
+      const newItems = calculateTotals(items);
+      if (JSON.stringify(newItems) !== JSON.stringify(items)) {
+          setItems(newItems);
+      }
+  }, [items, calculateTotals]);
+
+
+  const handleItemChange = (index: number, field: keyof BillItem, value: any) => {
+    const updatedItems = [...items];
+    const item = { ...updatedItems[index], [field]: value };
+    
+    // Recalculate derived values
+    const taxableAmount = (item.qty * item.price) * (1 - item.discountPercentage / 100);
+    const cgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
+    const sgstAmount = taxableAmount * (item.gstPercentage / 2 / 100);
+    const lineTotal = taxableAmount + cgstAmount + sgstAmount;
+
+    updatedItems[index] = { ...item, taxableAmount, cgstAmount, sgstAmount, lineTotal };
+    setItems(updatedItems);
+  };
   
-  const addToCart = (product: Product) => {
-    const existingItem = cart.find(item => item.id === product.id);
-    if (existingItem) {
-      if (existingItem.qty < product.quantity) {
-        setCart(cart.map(item => item.id === product.id ? { ...item, qty: item.qty + 1 } : item));
-      } else {
-        toast.warning('Cannot add more than available stock.');
-      }
+  const addNewItem = () => {
+    setItems([...items, { ...initialItem, productId: crypto.randomUUID() }]);
+  };
+
+  const removeItem = (index: number) => {
+    if (items.length > 1) {
+      const updatedItems = items.filter((_, i) => i !== index);
+      setItems(updatedItems);
     } else {
-      if (product.quantity > 0) {
-        setCart([...cart, { ...product, qty: 1 }]);
-      } else {
-        toast.error('Product is out of stock.');
-      }
-    }
-    setSearchTerm('');
-  };
-
-  const updateQuantity = (productId: string, newQty: number) => {
-    const productInCart = cart.find(item => item.id === productId);
-    if (productInCart) {
-        if (newQty > 0 && newQty <= productInCart.quantity) {
-            setCart(cart.map(item => item.id === productId ? { ...item, qty: newQty } : item));
-        } else if (newQty > productInCart.quantity) {
-            toast.warning('Cannot add more than available stock.');
-        } else {
-            setCart(cart.filter(item => item.id !== productId));
-        }
+      toast.warning("You must have at least one item.");
     }
   };
-
-  const subtotal = useMemo(() => cart.reduce((acc, item) => acc + item.price * item.qty, 0), [cart]);
-  const discountAmount = useMemo(() => (subtotal * discount) / 100, [subtotal, discount]);
-  const taxableAmount = useMemo(() => subtotal - discountAmount, [subtotal, discountAmount]);
-  const taxAmount = useMemo(() => (taxableAmount * taxRate) / 100, [taxableAmount, taxRate]);
-  const grandTotal = useMemo(() => taxableAmount + taxAmount, [taxableAmount, taxAmount]);
 
   const handleSaveBill = async () => {
-    if (!currentShopId || cart.length === 0) {
+    if (!currentShopId || items.length === 0) {
         toast.error("Cannot save empty bill.");
         return;
     }
 
     try {
-        const billId = await db.transaction('rw', db.bills, db.billItems, db.products, async () => {
-            const billNumber = await generateBillNumber(currentShopId);
-            
-            const productIds = cart.map(item => item.id!);
-            const productsInDb = await db.products.where('id').anyOf(productIds).toArray();
-            const productUpdates: { key: string, changes: { quantity: number } }[] = [];
-
-            for (const item of cart) {
-                const product = productsInDb.find(p => p.id === item.id);
-                if (!product || product.quantity < item.qty) {
-                    throw new Error(`Insufficient stock for ${item.name}. Available: ${product?.quantity}, Required: ${item.qty}`);
-                }
-                productUpdates.push({
-                    key: item.id!,
-                    changes: { quantity: product.quantity - item.qty }
-                });
-            }
+        const billId = await db.transaction('rw', db.bills, db.billItems, async () => {
+            const calculatedItems = calculateTotals(items);
+            const finalSubTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+            const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
+            const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
 
             const newBill = {
-                id: billNumber,
+                id: docNo,
                 shopId: currentShopId,
                 customerName: customerName,
                 customerPhone: customerPhone,
-                customerEmail: customerEmail,
+                customerEmail: "", // Not in new form
                 customerAddress: customerAddress,
-                dateISO: new Date().toISOString(),
-                subtotal: subtotal,
-                discount: discountAmount,
-                tax: taxAmount,
-                taxRate: taxRate,
-                total: grandTotal,
+                customerGstin: customerGstin,
+                dateISO: docDate.toISOString(),
+                subtotal: finalSubTotal,
+                discount: finalSubTotal - calculatedItems.reduce((acc,item) => acc + item.taxableAmount,0), // This is complex, lets store total discount amount
+                tax: finalTotalTax,
+                total: finalGrandTotal,
+                roundOff: roundOff,
+                termsAndConditions: terms,
+                taxRate: 0, // Not used per item
             };
             await db.bills.add(newBill);
 
-            const billItems = cart.map(item => ({
+            const billItemsToAdd = calculatedItems.map(item => ({
                 id: crypto.randomUUID(),
                 billId: newBill.id,
-                productId: item.id!,
-                name: item.name,
-                price: item.price,
-                qty: item.qty,
-                lineTotal: item.price * item.qty,
+                ...item
             }));
-            await db.billItems.bulkAdd(billItems);
-
-            await db.products.bulkUpdate(productUpdates);
+            await db.billItems.bulkAdd(billItemsToAdd);
 
             return newBill.id;
         });
 
         toast.success('Bill saved successfully!');
-        setCart([]);
-        setDiscount(0);
-        setCustomerName('');
-        setCustomerPhone('');
-        setCustomerEmail('');
-        setCustomerAddress('');
         router.push(`/billing/${billId}`);
 
     } catch (error: any) {
         console.error("Failed to save bill:", error);
-        toast.error(error.message || "Failed to save bill. Check stock levels and try again.");
+        toast.error(error.message || "Failed to save bill.");
     }
-};
-
-  const generateBillNumber = async (shopId: string) => {
-    const today = new Date();
-    const prefix = `${today.getFullYear()}${(today.getMonth() + 1).toString().padStart(2, '0')}${today.getDate().toString().padStart(2, '0')}-`;
-    const todayStart = new Date(today.setHours(0, 0, 0, 0)).toISOString();
-    
-    const billsToday = await db.bills
-        .where('shopId').equals(shopId)
-        .and(bill => bill.dateISO >= todayStart)
-        .count();
-
-    return `${prefix}${(billsToday + 1).toString().padStart(4, '0')}`;
   };
-
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">New Bill</h1>
-        <Button variant="outline" asChild>
-          <Link href="/billing/list">
-            <List className="mr-2 h-4 w-4" /> All Bills
-          </Link>
-        </Button>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Search products by name, SKU, or barcode..."
-                  className="w-full pl-8"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-              {searchTerm && products && products.length > 0 && (
-                <div className="absolute z-10 w-full bg-background border rounded-md mt-12 shadow-lg">
-                  {products.map(p => (
-                    <div key={p.id} onClick={() => addToCart(p)} className="p-2 hover:bg-muted cursor-pointer">
-                      {p.name} ({p.quantity} in stock)
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Product</TableHead>
-                    <TableHead className="w-[120px]">Price</TableHead>
-                    <TableHead className="w-[150px]">Quantity</TableHead>
-                    <TableHead className="w-[120px] text-right">Total</TableHead>
-                    <TableHead className="w-[50px]"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {cart.map(item => (
-                    <TableRow key={item.id}>
-                      <TableCell>{item.name}</TableCell>
-                      <TableCell>{formatCurrency(item.price, currency)}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, item.qty - 1)}><Minus className="h-3 w-3" /></Button>
-                          <span>{item.qty}</span>
-                          <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, item.qty + 1)}><Plus className="h-3 w-3" /></Button>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">{formatCurrency(item.price * item.qty, currency)}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => updateQuantity(item.id!, 0)}><X className="h-4 w-4" /></Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {cart.length === 0 && (
-                      <TableRow>
-                          <TableCell colSpan={5} className="text-center text-muted-foreground py-10">
-                              Your cart is empty. Add products to get started.
-                          </TableCell>
-                      </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Generate Bill/Estimate</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {/* Header */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 border rounded-lg">
+            <div className='space-y-2'>
+                <h3 className="font-semibold">{companyInfo.name}</h3>
+                <p className='text-sm text-muted-foreground'>{companyInfo.address}</p>
+                <p className='text-sm text-muted-foreground'>GSTIN: {companyInfo.gstin}</p>
+            </div>
+             <div className='space-y-2'>
+                <Label>Document Type</Label>
+                <Select value={docType} onValueChange={setDocType}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Estimate">Estimate</SelectItem>
+                        <SelectItem value="Invoice">Invoice</SelectItem>
+                        <SelectItem value="Bill">Bill</SelectItem>
+                        <SelectItem value="Quotation">Quotation</SelectItem>
+                    </SelectContent>
+                </Select>
+             </div>
+             <div className='space-y-2'>
+                <Label>Estimate No.</Label>
+                <Input value={docNo} onChange={e => setDocNo(e.target.value)} />
+                <p className='text-sm text-muted-foreground'>Date: {docDate.toLocaleString()}</p>
+             </div>
+          </div>
+          
+          {/* Customer Details */}
+          <div className="p-4 border rounded-lg">
+            <h3 className="font-semibold mb-4">Estimate for:</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input placeholder="Name" value={customerName} onChange={e => setCustomerName(e.target.value)} />
+                <Input placeholder="Contact No" value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} />
+                <Input placeholder="Address" value={customerAddress} onChange={e => setCustomerAddress(e.target.value)} className="md:col-span-2"/>
+                <Input placeholder="Customer GSTIN (Optional)" value={customerGstin} onChange={e => setCustomerGstin(e.target.value)} />
+            </div>
+          </div>
 
-        <div className="space-y-6">
-          <Card>
-              <CardHeader>
-                  <CardTitle className="flex items-center gap-2"><UserIcon className="h-5 w-5" /> Customer Details</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                   <Input
-                    type="text"
-                    placeholder="Customer Name (Optional)"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                  />
-                   <Input
-                    type="tel"
-                    placeholder="Customer Phone (Optional)"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                  />
-                  <Input
-                    type="email"
-                    placeholder="Customer Email (Optional)"
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                  />
-                   <Input
-                    type="text"
-                    placeholder="Customer Address (Optional)"
-                    value={customerAddress}
-                    onChange={(e) => setCustomerAddress(e.target.value)}
-                  />
-              </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Bill Summary</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>{formatCurrency(subtotal, currency)}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Discount</span>
-                <div className="flex items-center gap-2 w-24">
-                  <Input
-                    type="number"
-                    value={discount}
-                    onChange={(e) => setDiscount(Math.max(0, Math.min(100, Number(e.target.value))))}
-                    className="w-full text-right h-8"
-                    placeholder="0"
-                  />
-                  <Percent className="h-4 w-4 text-muted-foreground" />
+          {/* Items Table */}
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12">Sr.</TableHead>
+                  <TableHead className="min-w-[200px]">Item Name</TableHead>
+                  <TableHead>HSN/SAC</TableHead>
+                  <TableHead>Qty</TableHead>
+                  <TableHead>Unit</TableHead>
+                  <TableHead>Unit Price</TableHead>
+                  <TableHead>Discount %</TableHead>
+                  <TableHead>GST %</TableHead>
+                  <TableHead>Taxable</TableHead>
+                  <TableHead>CGST</TableHead>
+                  <TableHead>SGST</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((item, index) => (
+                  <TableRow key={item.productId}>
+                    <TableCell>{index + 1}</TableCell>
+                    <TableCell><Input value={item.name} onChange={e => handleItemChange(index, 'name', e.target.value)} /></TableCell>
+                    <TableCell><Input value={item.hsnSac} onChange={e => handleItemChange(index, 'hsnSac', e.target.value)} /></TableCell>
+                    <TableCell><Input type="number" value={item.qty} onChange={e => handleItemChange(index, 'qty', parseFloat(e.target.value) || 0)} className="w-16" /></TableCell>
+                    <TableCell>
+                         <Select value={item.unit} onValueChange={val => handleItemChange(index, 'unit', val)}>
+                            <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                {units.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                    </TableCell>
+                    <TableCell><Input type="number" value={item.price} onChange={e => handleItemChange(index, 'price', parseFloat(e.target.value) || 0)} className="w-24" /></TableCell>
+                    <TableCell><Input type="number" value={item.discountPercentage} onChange={e => handleItemChange(index, 'discountPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
+                    <TableCell><Input type="number" value={item.gstPercentage} onChange={e => handleItemChange(index, 'gstPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
+                    <TableCell>{formatCurrency(item.taxableAmount)}</TableCell>
+                    <TableCell>{formatCurrency(item.cgstAmount)}</TableCell>
+                    <TableCell>{formatCurrency(item.sgstAmount)}</TableCell>
+                    <TableCell>{formatCurrency(item.lineTotal)}</TableCell>
+                    <TableCell>
+                      <Button variant="ghost" size="icon" onClick={() => removeItem(index)}><X className="h-4 w-4" /></Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <Button onClick={addNewItem} variant="outline"><PlusCircle className="mr-2 h-4 w-4" /> Add New Item</Button>
+
+          {/* Summary */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-4 border rounded-lg space-y-2">
+                <h3 className="font-semibold">Terms & Conditions</h3>
+                <textarea value={terms} onChange={e => setTerms(e.target.value)} className="w-full h-24 p-2 border rounded-md text-sm bg-background" />
+            </div>
+            <div className="p-4 border rounded-lg space-y-2">
+                <h3 className="font-semibold">Summary</h3>
+                <div className="flex justify-between items-center"><span className="text-muted-foreground">Sub Total</span> <strong>{formatIndianCurrency(subTotal)}</strong></div>
+                <div className="flex justify-between items-center"><span className="text-muted-foreground">Total Tax</span> <strong>{formatIndianCurrency(totalTax)}</strong></div>
+                <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Round Off</span> 
+                    <Input type="number" value={roundOff} onChange={e => setRoundOff(parseFloat(e.target.value) || 0)} className="w-24 h-8 text-right" />
                 </div>
-              </div>
-              <div className="flex justify-between text-destructive">
-                  <span>Discount Amount</span>
-                  <span>-{formatCurrency(discountAmount, currency)}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Tax</span>
-                 <div className="flex items-center gap-2 w-24">
-                  <Input
-                    type="number"
-                    value={taxRate}
-                    onChange={(e) => setTaxRate(Math.max(0, Math.min(100, Number(e.target.value))))}
-                    className="w-full text-right h-8"
-                    placeholder="0"
-                  />
-                  <Percent className="h-4 w-4 text-muted-foreground" />
-                </div>
-              </div>
-               <div className="flex justify-between">
-                <span>Tax Amount</span>
-                <span>{formatCurrency(taxAmount, currency)}</span>
-              </div>
-              <hr/>
-              <div className="flex justify-between font-bold text-lg">
-                <span>Grand Total</span>
-                <span>{formatCurrency(grandTotal, currency)}</span>
-              </div>
-            </CardContent>
-            <CardFooter>
-              <AlertDialog>
+                <hr />
+                <div className="flex justify-between items-center text-lg"><span className="font-bold">Grand Total</span> <strong className="font-bold">{formatIndianCurrency(grandTotal)}</strong></div>
+                <div className="text-sm text-muted-foreground pt-2"><strong>In Words:</strong> {amountInWords}</div>
+            </div>
+          </div>
+
+        </CardContent>
+        <CardFooter>
+            <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button className="w-full" disabled={cart.length === 0}>
-                    <Receipt className="mr-2 h-4 w-4" /> Save Bill
+                  <Button className="w-full md:w-auto ml-auto" disabled={items.length === 0 || !items[0].name}>
+                    <Save className="mr-2 h-4 w-4" /> Save {docType}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Confirm Bill</AlertDialogTitle>
+                    <AlertDialogTitle>Confirm {docType}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will save the bill and deduct products from inventory. This action cannot be undone.
+                      This will save the {docType.toLowerCase()}. This action cannot be undone.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -381,10 +347,10 @@ export default function BillingPage() {
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
-            </CardFooter>
-          </Card>
-        </div>
-      </div>
+        </CardFooter>
+      </Card>
     </div>
   );
 }
+
+    

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/products", label: "Inventory" },
-  { href: "/billing/list", label: "Billing" },
+  { href: "/billing", label: "Billing" },
   { href: "/reports", label: "Reports" },
 ];
 
@@ -35,3 +35,5 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
     </nav>
   );
 }
+
+    

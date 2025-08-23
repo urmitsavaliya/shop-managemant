@@ -1,5 +1,4 @@
 
-
 import { z } from "zod";
 
 export const ShopSchema = z.object({
@@ -34,12 +33,15 @@ export const BillSchema = z.object({
   customerPhone: z.string().optional(),
   customerEmail: z.string().optional(),
   customerAddress: z.string().optional(),
+  customerGstin: z.string().optional(),
   dateISO: z.string(),
   subtotal: z.number(),
   discount: z.number().default(0),
   tax: z.number().default(0),
   taxRate: z.number().default(0),
   total: z.number(),
+  roundOff: z.number().optional(),
+  termsAndConditions: z.string().optional(),
 });
 export type Bill = z.infer<typeof BillSchema>;
 
@@ -48,8 +50,15 @@ export const BillItemSchema = z.object({
   billId: z.string(),
   productId: z.string(),
   name: z.string(),
-  price: z.number(),
+  hsnSac: z.string().optional(),
   qty: z.number(),
+  unit: z.string().optional(),
+  price: z.number(),
+  discountPercentage: z.number().optional(),
+  gstPercentage: z.number().optional(),
+  taxableAmount: z.number(),
+  cgstAmount: z.number(),
+  sgstAmount: z.number(),
   lineTotal: z.number(),
 });
 export type BillItem = z.infer<typeof BillItemSchema>;
@@ -85,3 +94,5 @@ export const SettingsSchema = z.object({
   }),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;
+
+    

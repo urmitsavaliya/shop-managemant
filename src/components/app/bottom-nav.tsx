@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/products", label: "Inventory", icon: Package },
-  { href: "/billing/list", label: "Billing", icon: CreditCard },
+  { href: "/billing", label: "Billing", icon: CreditCard },
   { href: "/reports", label: "Reports", icon: LineChart },
 ];
 
@@ -41,3 +41,5 @@ export function BottomNav() {
     </nav>
   );
 }
+
+    
