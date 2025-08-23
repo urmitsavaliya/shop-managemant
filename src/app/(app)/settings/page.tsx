@@ -68,6 +68,12 @@ export default function SettingsPage() {
         defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
+        companyName: '',
+        companyAddress: '',
+        companyEmail: '',
+        companyPhone: '',
+        companyGstin: '',
+        companyState: '',
     }
   });
 
