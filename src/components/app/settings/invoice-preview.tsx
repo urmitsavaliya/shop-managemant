@@ -7,9 +7,6 @@ import { SettingsSchema } from "@/lib/schemas"
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  CardFooter
 } from "@/components/ui/card"
 import {
   Table,
@@ -19,198 +16,195 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatCurrency, getContrastingTextColor } from "@/lib/utils"
+import { formatCurrency, getContrastingTextColor, formatIndianCurrency, numberToWords } from "@/lib/utils"
 
 export function InvoicePreview() {
   const form = useFormContext<z.infer<typeof SettingsSchema>>()
   const watchedValues = form.watch()
 
   const {
-    invoicePrimaryColor = '#000000',
-    invoiceBackgroundColor = '#ffffff',
-    invoiceHeaderFontSize = 24,
-    invoiceBodyFontSize = 14,
-    invoiceTotalFontSize = 18,
     invoiceLogo,
-    invoiceLogoWidth = 100,
-    invoiceLogoHeight = 100,
-    currency = 'USD'
    } = watchedValues;
 
-   const invoiceTextColor = getContrastingTextColor(invoiceBackgroundColor);
+  const companyInfo = {
+    name: "CROWDNIXS INDUSTRIES LIMITED",
+    address: "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
+    email: "crowdnixs.ind@gmail.com",
+    phone: "9909895354",
+    gstin: "24-Gujarat"
+  }
 
   const mockBill = {
-    id: "20250821-0001",
-    subtotal: 149.97,
-    discount: 0,
-    tax: 12.37,
-    total: 162.34,
+    id: "2025-26/0001",
+    dateISO: new Date().toISOString(),
+    subtotal: 150.00,
+    discount: 5.00,
+    tax: 13.50,
+    roundOff: 0,
+    total: 158.50,
     customerName: 'John Doe',
+    customerAddress: '456 Oak Avenue, Anycity, USA',
     customerPhone: '555-987-6543',
-    customerEmail: 'john.doe@example.com',
-    customerAddress: '456 Oak Avenue, Anycity, USA'
   }
 
   const mockBillItems = [
-    { id: "1", name: "Leather Wallet", qty: 3, price: 49.99, lineTotal: 149.97 },
+    { id: "1", name: "Sample Product", hsnSac: "998877", qty: 1, unit: "Pcs", price: 150.00, discountPercentage: 3.33, lineTotal: 145.00 },
   ]
+  
+  const grandTotal = mockBill.subtotal - mockBill.discount + mockBill.tax
+  const amountInWords = numberToWords(grandTotal)
 
-  const mockShop = {
-    name: "My First Shop",
-    address: "123 Main St, Anytown, USA",
-    phone: "555-123-4567",
-  }
 
   return (
-    <div className="invoice-preview-container">
-        <style>{`
-            .invoice-preview-container {
-                --invoice-primary-color: ${invoicePrimaryColor};
-                --invoice-background-color: ${invoiceBackgroundColor};
-                --invoice-text-color: ${invoiceTextColor};
-                --invoice-header-font-size: ${invoiceHeaderFontSize}px;
-                --invoice-body-font-size: ${invoiceBodyFontSize}px;
-                --invoice-total-font-size: ${invoiceTotalFontSize}px;
-            }
-            .invoice-preview-card {
-                font-size: var(--invoice-body-font-size);
-                background-color: var(--invoice-background-color) !important;
-                color: var(--invoice-text-color) !important;
-                font-family: Arial, Helvetica, sans-serif;
-                border: 1px solid #e2e8f0;
-            }
-             .invoice-preview-card, .invoice-preview-card * {
-                color: inherit;
-             }
-             .invoice-preview-card .invoice-primary-text {
-                color: var(--invoice-primary-color);
-            }
-            .invoice-preview-card .invoice-header {
-                font-size: var(--invoice-header-font-size);
-                font-weight: bold;
-            }
-            .invoice-preview-card .invoice-total {
-                font-size: var(--invoice-total-font-size);
-                font-weight: bold;
-            }
-            .invoice-preview-card .invoice-card-header {
-                background-color: var(--invoice-background-color);
-                border-bottom: 2px solid var(--invoice-primary-color);
-            }
-            .invoice-preview-card .invoice-table-header {
-                background-color: transparent;
-                border-bottom: 1px solid var(--invoice-primary-color);
-            }
-            .invoice-preview-card .invoice-table-header th {
-                color: var(--invoice-text-color);
-                font-weight: bold;
-            }
-            .invoice-preview-card .text-muted-foreground {
-                color: inherit !important;
-                opacity: 0.8;
-            }
-            .invoice-preview-card .invoice-footer {
-                background-color: var(--invoice-background-color);
-                border-top: 1px solid var(--invoice-primary-color);
-                color: inherit;
-                opacity: 0.8;
-            }
-             .invoice-preview-card .invoice-card-header,
-            .invoice-preview-card .invoice-table-header th,
-            .invoice-preview-card .invoice-footer {
-                border-color: var(--invoice-primary-color);
-            }
-            .invoice-preview-card .invoice-header, .invoice-preview-card .invoice-total, .invoice-preview-card th {
-                color: var(--invoice-text-color) !important;
-            }
-        `}</style>
-         <Card className="shadow-none border-none invoice-preview-card">
-             <CardHeader className="invoice-card-header">
-                <div className="flex justify-between items-center">
-                     <div>
-                         {invoiceLogo && (
-                            <img src={invoiceLogo} alt="Shop Logo" style={{width: `${invoiceLogoWidth}px`, height: `${invoiceLogoHeight}px`, objectFit: 'contain'}} className="mb-4" />
-                         )}
-                        <h2 className="invoice-header invoice-primary-text">{mockShop.name}</h2>
-                    </div>
-                    <div className="text-right">
-                        <CardTitle className="invoice-header">INVOICE</CardTitle>
-                        <p className="text-muted-foreground mt-1">#{mockBill.id}</p>
-                    </div>
-                </div>
-                <div className="flex justify-between items-start mt-8">
-                     <div>
-                        <p className="font-semibold">From:</p>
-                        <p className="text-muted-foreground">{mockShop.address}</p>
-                        <p className="text-muted-foreground">{mockShop.phone}</p>
-                    </div>
-                    <div className="text-right">
-                        <p className="font-semibold">Bill To:</p>
-                        <p className="text-muted-foreground">{mockBill.customerName || 'Walk-in Customer'}</p>
-                        {mockBill.customerPhone && <p className="text-muted-foreground">{mockBill.customerPhone}</p>}
-                        {mockBill.customerEmail && <p className="text-muted-foreground">{mockBill.customerEmail}</p>}
-                        {mockBill.customerAddress && <p className="text-muted-foreground">{mockBill.customerAddress}</p>}
-                        <p className="font-semibold mt-2">Date:</p>
-                        <p className="text-muted-foreground">{new Date('2025-08-21').toLocaleDateString()}</p>
-                    </div>
-                </div>
-            </CardHeader>
-            <CardContent className="pt-6">
-                <Table>
-                    <TableHeader>
-                        <TableRow className="invoice-table-header">
-                            <TableHead>Item</TableHead>
-                            <TableHead className="text-center">Qty</TableHead>
-                            <TableHead className="text-right">Price</TableHead>
-                            <TableHead className="text-right">Total</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {mockBillItems?.map(item => (
-                            <TableRow key={item.id} className="border-b">
-                                <TableCell className="font-medium">{item.name}</TableCell>
-                                <TableCell className="text-center">{item.qty}</TableCell>
-                                <TableCell className="text-right">{formatCurrency(item.price, currency)}</TableCell>
-                                <TableCell className="text-right">{formatCurrency(item.lineTotal, currency)}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </CardContent>
-            <CardFooter className="pt-6">
-                 <div className="w-full space-y-4">
-                    <div className="flex justify-end">
-                        <div className="w-full max-w-sm space-y-2">
-                             <div className="font-semibold text-lg border-t pt-4">Summary</div>
-                            <div className="flex justify-between">
-                                <span className="text-muted-foreground">Subtotal</span>
-                                <span>{formatCurrency(mockBill.subtotal, currency)}</span>
-                            </div>
-                            
-                            {mockBill.discount > 0 && (
-                              <div className="flex justify-between">
-                                  <span className="text-muted-foreground">Discount</span>
-                                  <span>-{formatCurrency(mockBill.discount, currency)}</span>
-                              </div>
+    <Card className="w-full max-w-4xl mx-auto shadow-lg p-8 border">
+            <CardContent className="p-0">
+                <header className="border-b-2 border-black pb-4">
+                    <div className="flex justify-between items-start">
+                        <div className="w-1/2">
+                            {invoiceLogo && (
+                                <img src={invoiceLogo} alt="Company Logo" className="h-20 w-auto mb-4" />
                             )}
-                            
-                            <div className="flex justify-between">
-                                <span className="text-muted-foreground">Tax</span>
-                                <span>{formatCurrency(mockBill.tax, currency)}</span>
+                            <h1 className="text-2xl font-bold">{companyInfo.name}</h1>
+                            <p className="text-xs">{companyInfo.address}</p>
+                            <p className="text-xs">Email: {companyInfo.email}, Mob: {companyInfo.phone}</p>
+                        </div>
+                        <div className="w-1/2 text-right">
+                             <p className="text-sm"><strong>GSTIN:</strong> {companyInfo.gstin}</p>
+                             <p className="text-sm">Original for Recipient</p>
+                        </div>
+                    </div>
+                </header>
+                
+                <section className="my-4">
+                    <div className="flex justify-between border-y border-black">
+                        <div className="p-2 border-r border-black w-1/2">
+                            <h2 className="text-lg font-bold text-center">Estimate</h2>
+                        </div>
+                        <div className="p-2 w-1/2 text-center">
+                             <h2 className="text-lg font-bold">Invoice</h2>
+                        </div>
+                    </div>
+                     <div className="flex justify-between border-b border-black">
+                        <div className="p-2 border-r border-black w-1/2">
+                            <p className="text-sm"><strong>Estimate No.:</strong> {mockBill.id}</p>
+                            <p className="text-sm"><strong>Date:</strong> {new Date(mockBill.dateISO).toLocaleDateString()}</p>
+                        </div>
+                        <div className="p-2 w-1/2">
+                             <p className="text-sm"><strong>e-Way Bill No:</strong></p>
+                             <p className="text-sm"><strong>Date:</strong></p>
+                        </div>
+                    </div>
+                     <div className="flex justify-between border-b border-black">
+                        <div className="p-2 border-r border-black w-full">
+                            <h3 className="font-bold">Estimate for:</h3>
+                            <p>{mockBill.customerName}</p>
+                            <p>{mockBill.customerAddress}</p>
+                            <p>Contact: {mockBill.customerPhone}</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <section>
+                    <Table>
+                        <TableHeader>
+                            <TableRow className="border-black">
+                                <TableHead className="border border-black text-black font-bold">Sr.</TableHead>
+                                <TableHead className="border border-black text-black font-bold w-1/3">Item Name</TableHead>
+                                <TableHead className="border border-black text-black font-bold">HSN/SAC</TableHead>
+                                <TableHead className="border border-black text-black font-bold">Qty</TableHead>
+                                <TableHead className="border border-black text-black font-bold">Unit</TableHead>
+                                <TableHead className="border border-black text-black font-bold text-right">Price</TableHead>
+                                <TableHead className="border border-black text-black font-bold text-right">Disc %</TableHead>
+                                <TableHead className="border border-black text-black font-bold text-right">Amount</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {mockBillItems.map((item, index) => (
+                                <TableRow key={item.id} className="border-black">
+                                    <TableCell className="border border-black p-1">{index + 1}</TableCell>
+                                    <TableCell className="border border-black p-1">{item.name}</TableCell>
+                                    <TableCell className="border border-black p-1">{item.hsnSac}</TableCell>
+                                    <TableCell className="border border-black p-1 text-center">{item.qty}</TableCell>
+                                    <TableCell className="border border-black p-1">{item.unit}</TableCell>
+                                    <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.price)}</TableCell>
+                                    <TableCell className="border border-black p-1 text-right">{item.discountPercentage}%</TableCell>
+                                    <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.lineTotal)}</TableCell>
+                                </TableRow>
+                            ))}
+                             {Array.from({ length: Math.max(0, 5 - mockBillItems.length) }).map((_, i) => (
+                                <TableRow key={`blank-${i}`} className="border-black h-9">
+                                    <TableCell className="border border-black"></TableCell>
+                                    <TableCell className="border border-black"></TableCell>
+                                    <TableCell className="border border-black"></TableCell>
+                                    <TableCell className="border border-black"></TableCell>
+                                    <TableCell className="border border-black"></TableCell>
+                                    <TableCell className="border border-black"></TableCell>
+                                    <TableCell className="border border-black"></TableCell>
+                                    <TableCell className="border border-black"></TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </section>
+                
+                <section className="mt-2">
+                    <div className="flex justify-end">
+                        <div className="w-1/2">
+                            <div className="flex justify-between border border-black p-1">
+                                <span>Sub Total</span>
+                                <strong>{formatIndianCurrency(mockBill.subtotal)}</strong>
                             </div>
-                            <hr className="my-2 border-dashed"/>
-                            <div className="flex justify-between invoice-total invoice-primary-text">
-                                <span>Grand Total</span>
-                                <span>{formatCurrency(mockBill.total, currency)}</span>
+                            <div className="flex justify-between border-x border-b border-black p-1">
+                                <span>Discount</span>
+                                <strong>{formatIndianCurrency(mockBill.discount)}</strong>
+                            </div>
+                             <div className="flex justify-between border-x border-b border-black p-1">
+                                <span>Taxable Value</span>
+                                <strong>{formatIndianCurrency(mockBill.subtotal - mockBill.discount)}</strong>
+                            </div>
+                            <div className="flex justify-between border-x border-b border-black p-1">
+                                <span>CGST</span>
+                                <strong>{formatIndianCurrency(mockBill.tax / 2)}</strong>
+                            </div>
+                            <div className="flex justify-between border-x border-b border-black p-1">
+                                <span>SGST</span>
+                                <strong>{formatIndianCurrency(mockBill.tax / 2)}</strong>
+                            </div>
+                             <div className="flex justify-between border-x border-b border-black p-1">
+                                <span>Round Off</span>
+                                <strong>{formatIndianCurrency(mockBill.roundOff || 0)}</strong>
+                            </div>
+                            <div className="flex justify-between border-x border-b-2 border-t-2 border-black p-1 bg-gray-200">
+                                <strong className="text-lg">Grand Total</strong>
+                                <strong className="text-lg">{formatIndianCurrency(grandTotal)}</strong>
                             </div>
                         </div>
                     </div>
-                    <div className="text-center text-sm text-muted-foreground pt-8 invoice-footer pb-0">
-                         Thank you for your business!
+                </section>
+
+                <footer className="mt-4 border-t-2 border-black pt-4">
+                     <div className="text-xs">
+                        <p>Amount in Words: <strong>{amountInWords}</strong></p>
                     </div>
-                 </div>
-            </CardFooter>
+                    <div className="flex justify-between mt-4">
+                        <div className="w-2/3">
+                            <h4 className="font-bold">Terms & Conditions</h4>
+                            <ul className="text-xs list-disc list-inside">
+                                <li>Subject to Ahmedabad Jurisdiction.</li>
+                                <li>Our responsibility ceases as soon as the goods leave our premises.</li>
+                                <li>Goods once sold will not be taken back or exchanged.</li>
+                            </ul>
+                        </div>
+                        <div className="w-1/3 text-center">
+                            <p className="font-bold mb-10">{companyInfo.name}</p>
+                            <p>Authorised Signatory</p>
+                        </div>
+                    </div>
+                    <div className="text-center text-xs mt-4">
+                        <p>Thanks for doing business with us!</p>
+                    </div>
+                </footer>
+            </CardContent>
         </Card>
-    </div>
   )
 }
