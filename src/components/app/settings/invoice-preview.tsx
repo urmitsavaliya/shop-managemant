@@ -32,11 +32,11 @@ export function InvoicePreview() {
    } = watchedValues;
 
   const companyInfo = {
-    name: companyName || "CROWDNIXS INDUSTRIES LIMITED",
-    address: companyAddress || "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
-    email: companyEmail || "crowdnixs.ind@gmail.com",
-    phone: companyPhone || "9909895354",
-    gstin: companyGstin || "24-Gujarat"
+    name: companyName || "Your Company LLC",
+    address: companyAddress || "123 Business Rd, Suite 100",
+    email: companyEmail || "contact@yourcompany.com",
+    phone: companyPhone || "+1 (234) 567-890",
+    gstin: companyGstin || "YOUR_GSTIN"
   }
 
   const mockBill = {

@@ -88,12 +88,12 @@ export default function BillingPage() {
   const [terms, setTerms] = useState("1. Subject to Ahmedabad Jurisdiction.\n2. Our responsibility ceases as soon as the goods leave our premises.\n3. Goods once sold will not be taken back or exchanged.");
 
   const companyInfo = useMemo(() => ({
-    name: settings?.companyName || "CROWDNIXS INDUSTRIES LIMITED",
-    address: settings?.companyAddress || "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
-    email: settings?.companyEmail || "crowdnixs.ind@gmail.com",
-    phone: settings?.companyPhone || "9909895354",
-    gstin: settings?.companyGstin || "24-Gujarat",
-    state: settings?.companyState || "Gujarat"
+    name: settings?.companyName || "Your Company LLC",
+    address: settings?.companyAddress || "123 Business Rd, Suite 100",
+    email: settings?.companyEmail || "contact@yourcompany.com",
+    phone: settings?.companyPhone || "+1 (234) 567-890",
+    gstin: settings?.companyGstin || "YOUR_GSTIN",
+    state: settings?.companyState || "Your State"
   }), [settings]);
 
   const generateDocNumber = useCallback(async () => {
