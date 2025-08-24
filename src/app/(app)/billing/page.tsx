@@ -168,7 +168,11 @@ export default function BillingPage() {
       discountPercentage: currentItem.discountPercentage // Keep existing discount or you could use a product default
     };
 
-    setItems(updatedItems);
+    if (index === items.length - 1) {
+      setItems([...updatedItems, { ...initialItem, productId: crypto.randomUUID() }]);
+    } else {
+      setItems(updatedItems);
+    }
     setOpenCombobox(null);
   }
 
@@ -224,7 +228,7 @@ export default function BillingPage() {
             };
             await db.bills.add(newBill as any);
 
-            const billItemsToAdd = calculatedItems.map(item => ({
+            const billItemsToAdd = calculatedItems.filter(item => item.name).map(item => ({
                 id: crypto.randomUUID(),
                 billId: newBill.id,
                 ...item
@@ -420,3 +424,5 @@ export default function BillingPage() {
     </div>
   );
 }
+
+    
