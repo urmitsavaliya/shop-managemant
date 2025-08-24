@@ -23,6 +23,7 @@ import { Printer, ArrowLeft, Share2, Download, MessageSquare } from "lucide-reac
 import { formatIndianCurrency, numberToWords } from "@/lib/utils"
 import { format } from 'date-fns';
 import { toast } from "sonner";
+import { saveAs } from 'file-saver';
 
 export default function BillDetailsPage() {
   const params = useParams();
@@ -69,11 +70,7 @@ export default function BillDetailsPage() {
     toast.info('Generating PDF...');
     const blob = await generatePdfBlob();
     if (blob) {
-      const pdf = new jsPDF(); // Re-create to use save
-      const url = URL.createObjectURL(blob);
-      const tempPdf = await jsPDF.loadFile(url);
-      tempPdf.save(`invoice-${bill?.id}.pdf`);
-      URL.revokeObjectURL(url);
+      saveAs(blob, `invoice-${bill?.displayId || bill?.id}.pdf`);
       toast.success('PDF downloaded successfully!');
     }
   };
@@ -87,11 +84,11 @@ export default function BillDetailsPage() {
     toast.info('Preparing PDF for sharing...');
     const blob = await generatePdfBlob();
     if (blob) {
-        const file = new File([blob], `invoice-${bill.id}.pdf`, { type: 'application/pdf' });
+        const file = new File([blob], `invoice-${bill.displayId || bill.id}.pdf`, { type: 'application/pdf' });
         const shareData = {
             files: [file],
             title: `Invoice from ${settings?.companyName || 'our company'}`,
-            text: `Here is your invoice ${bill.id}.`,
+            text: `Here is your invoice ${bill.displayId || bill.id}.`,
         };
         
         try {
@@ -112,15 +109,15 @@ export default function BillDetailsPage() {
   }
   
   const companyInfo = {
-    name: settings.companyName || "CROWDNIXS INDUSTRIES LIMITED",
-    address: settings.companyAddress || "203-204, Ananta, Nr. C.N. Vidyalaya, Ambawadi, Ahmedabad, Gujarat - 380015",
-    email: settings.companyEmail || "crowdnixs.ind@gmail.com",
-    phone: settings.companyPhone || "9909895354",
-    gstin: settings.companyGstin || "24-Gujarat",
-    state: settings.companyState || "Gujarat"
+    name: settings.companyName || "Your Company LLC",
+    address: settings.companyAddress || "123 Business Rd, Suite 100",
+    email: settings.companyEmail || "contact@yourcompany.com",
+    phone: settings.companyPhone || "+1 (234) 567-890",
+    gstin: settings.companyGstin || "YOUR_GSTIN",
+    state: settings.companyState || "Your State"
   }
 
-  const grandTotal = bill.subtotal - bill.discount + bill.tax
+  const grandTotal = bill.subtotal - bill.discount + bill.tax + (bill.roundOff || 0);
   const amountInWords = numberToWords(grandTotal)
 
   return (
@@ -212,11 +209,11 @@ export default function BillDetailsPage() {
                     </div>
                      <div className="flex justify-between border-b border-black">
                         <div className="p-2 border-r border-black w-1/2">
-                            <p className="text-sm"><strong>Estimate No.:</strong> {bill.id}</p>
+                            <p className="text-sm"><strong>Estimate No.:</strong> {bill.displayId}</p>
                             <p className="text-sm"><strong>Date:</strong> {format(new Date(bill.dateISO), 'dd-MM-yyyy, hh:mm a')}</p>
                         </div>
                         <div className="p-2 w-1/2">
-                             <p className="text-sm"><strong>Place of Supply:</strong> {companyInfo.state}</p>
+                             <p className="text-sm"><strong>Place of Supply:</strong> {bill.customerState || companyInfo.state}</p>
                              <p className="text-sm"><strong>Date:</strong></p>
                         </div>
                     </div>
@@ -256,7 +253,7 @@ export default function BillDetailsPage() {
                                     <TableCell className="border border-black p-1">{item.unit}</TableCell>
                                     <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.price)}</TableCell>
                                     <TableCell className="border border-black p-1 text-right">{item.discountPercentage}%</TableCell>
-                                    <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.lineTotal)}</TableCell>
+                                    <TableCell className="border border-black p-1 text-right">{formatIndianCurrency(item.taxableAmount)}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
