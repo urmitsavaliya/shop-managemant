@@ -45,6 +45,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const units = ["Pcs", "Dzn", "Pair", "Per", "Box", "Kg", "Mtr"];
 
+type BillItemWithUniqueId = Omit<BillItem, 'id' | 'billId'> & { uniqueId: string };
+
 export default function BillingPage() {
   const router = useRouter();
   const { currentShopId } = useAppStore();
@@ -53,7 +55,7 @@ export default function BillingPage() {
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const [openCombobox, setOpenCombobox] = useState<number | null>(null);
   
-  const initialItem = useMemo((): Omit<BillItem, 'id' | 'billId'> => ({
+  const initialItem = useMemo((): BillItemWithUniqueId => ({
     name: '',
     hsnSac: '',
     qty: 1,
@@ -65,7 +67,8 @@ export default function BillingPage() {
     cgstAmount: 0,
     sgstAmount: 0,
     lineTotal: 0,
-    productId: crypto.randomUUID()
+    productId: '',
+    uniqueId: crypto.randomUUID()
   }), [settings]);
 
 
@@ -80,7 +83,7 @@ export default function BillingPage() {
   const [customerGstin, setCustomerGstin] = useState('');
   const [customerState, setCustomerState] = useState('');
 
-  const [items, setItems] = useState<Omit<BillItem, 'id' | 'billId'>[]>([initialItem]);
+  const [items, setItems] = useState<BillItemWithUniqueId[]>([initialItem]);
   const [roundOff, setRoundOff] = useState(0);
   const [terms, setTerms] = useState("1. Subject to Ahmedabad Jurisdiction.\n2. Our responsibility ceases as soon as the goods leave our premises.\n3. Goods once sold will not be taken back or exchanged.");
 
@@ -169,7 +172,7 @@ export default function BillingPage() {
     };
 
     if (index === items.length - 1) {
-      setItems([...updatedItems, { ...initialItem, productId: crypto.randomUUID() }]);
+      setItems([...updatedItems, { ...initialItem, uniqueId: crypto.randomUUID() }]);
     } else {
       setItems(updatedItems);
     }
@@ -177,7 +180,7 @@ export default function BillingPage() {
   }
 
   const addNewItem = () => {
-    setItems([...items, { ...initialItem, productId: crypto.randomUUID() }]);
+    setItems([...items, { ...initialItem, uniqueId: crypto.randomUUID() }]);
   };
 
   const removeItem = (index: number) => {
@@ -315,7 +318,7 @@ export default function BillingPage() {
               </TableHeader>
               <TableBody>
                 {items.map((item, index) => (
-                  <TableRow key={item.productId}>
+                  <TableRow key={item.uniqueId}>
                     <TableCell>{index + 1}</TableCell>
                     <TableCell>
                       <Popover open={openCombobox === index} onOpenChange={(isOpen) => setOpenCombobox(isOpen ? index : null)}>
@@ -424,5 +427,3 @@ export default function BillingPage() {
     </div>
   );
 }
-
-    
