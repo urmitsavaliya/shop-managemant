@@ -37,57 +37,74 @@ export default function BillDetailsPage() {
     window.print();
   }
 
-  const handleDownloadPdf = () => {
+  const generatePdfBlob = async (): Promise<Blob | null> => {
     const input = document.getElementById('print-section');
-    if (input) {
-      toast.info('Generating PDF...');
-      html2canvas(input, { scale: 2 }) // Increase scale for better quality
-        .then((canvas) => {
-          const imgData = canvas.toDataURL('image/png');
-          const pdf = new jsPDF('p', 'mm', 'a4');
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = pdf.internal.pageSize.getHeight();
-          const imgWidth = canvas.width;
-          const imgHeight = canvas.height;
-          const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-          const imgX = (pdfWidth - imgWidth * ratio) / 2;
-          const imgY = 0;
-          pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
-          pdf.save(`invoice-${bill?.id}.pdf`);
-          toast.success('PDF downloaded successfully!');
-        })
-        .catch(() => {
-          toast.error('Failed to generate PDF.');
-        });
+    if (!input) {
+      toast.error('Could not find invoice content.');
+      return null;
+    }
+    
+    try {
+      const canvas = await html2canvas(input, { scale: 2 });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      const imgX = (pdfWidth - imgWidth * ratio) / 2;
+      const imgY = 0;
+      pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+      return pdf.output('blob');
+    } catch(e) {
+      console.error(e);
+      toast.error('Failed to generate PDF.');
+      return null;
+    }
+  }
+
+
+  const handleDownloadPdf = async () => {
+    toast.info('Generating PDF...');
+    const blob = await generatePdfBlob();
+    if (blob) {
+      const pdf = new jsPDF(); // Re-create to use save
+      const url = URL.createObjectURL(blob);
+      const tempPdf = await jsPDF.loadFile(url);
+      tempPdf.save(`invoice-${bill?.id}.pdf`);
+      URL.revokeObjectURL(url);
+      toast.success('PDF downloaded successfully!');
     }
   };
 
-  const handleShareWhatsApp = () => {
-    if(!bill) return;
+  const handleShare = async () => {
+    if (!bill || !navigator.share) {
+        toast.warning('Web Share API is not available in your browser.');
+        return;
+    }
 
-    const itemsSummary = billItems?.map(item => `${item.name} (x${item.qty}) - ${formatIndianCurrency(item.lineTotal)}`).join('\n');
-    
-    const message = `
-*Invoice from ${settings?.companyName || 'our company'}*
-
-*Bill No:* ${bill.id}
-*Date:* ${format(new Date(bill.dateISO), 'dd-MM-yyyy')}
-
-*Hi ${bill.customerName},*
-Here is your bill summary:
------------------------------------
-${itemsSummary}
------------------------------------
-*Subtotal:* ${formatIndianCurrency(bill.subtotal)}
-*Discount:* ${formatIndianCurrency(bill.discount)}
-*Tax:* ${formatIndianCurrency(bill.tax)}
-*Grand Total:* *${formatIndianCurrency(bill.total)}*
-
-Thank you for your business!
-    `;
-    
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message.trim())}`;
-    window.open(whatsappUrl, '_blank');
+    toast.info('Preparing PDF for sharing...');
+    const blob = await generatePdfBlob();
+    if (blob) {
+        const file = new File([blob], `invoice-${bill.id}.pdf`, { type: 'application/pdf' });
+        const shareData = {
+            files: [file],
+            title: `Invoice from ${settings?.companyName || 'our company'}`,
+            text: `Here is your invoice ${bill.id}.`,
+        };
+        
+        try {
+            await navigator.share(shareData);
+            toast.success('Invoice shared successfully!');
+        } catch (err) {
+             // If the user cancels the share, it might throw an error. We can safely ignore it.
+            if ((err as Error).name !== 'AbortError') {
+                 toast.error('Could not share the invoice.');
+                 console.error('Share failed:', err);
+            }
+        }
+    }
   };
   
   if (!bill || !billItems || !settings) {
@@ -162,7 +179,7 @@ Thank you for your business!
             <div className="flex gap-2">
                 <Button onClick={handlePrint} variant="outline"><Printer className="mr-2 h-4 w-4" /> Print</Button>
                 <Button onClick={handleDownloadPdf} variant="outline"><Download className="mr-2 h-4 w-4" /> PDF</Button>
-                <Button onClick={handleShareWhatsApp}><MessageSquare className="mr-2 h-4 w-4" /> Share</Button>
+                <Button onClick={handleShare}><Share2 className="mr-2 h-4 w-4" /> Share</Button>
             </div>
         </div>
         <Card id="print-section" className="w-full max-w-4xl mx-auto shadow-lg p-8 border">
