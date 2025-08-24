@@ -195,16 +195,17 @@ export default function BillingPage() {
         const billId = await db.transaction('rw', db.bills, db.billItems, async () => {
             const calculatedItems = calculateTotals(items);
             const finalSubTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const finalDiscount = calculatedItems.reduce((acc, item) => (item.qty * item.price) - item.taxableAmount, 0);
+            const finalDiscount = calculatedItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage || 0) / 100, 0);
             const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
             const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
-             // Simplified total tax rate
             const totalTaxable = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
             const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
-
+            
+            const newBillId = crypto.randomUUID();
 
             const newBill = {
-                id: docNo,
+                id: newBillId,
+                displayId: docNo,
                 shopId: currentShopId,
                 customerName: customerName,
                 customerPhone: customerPhone,

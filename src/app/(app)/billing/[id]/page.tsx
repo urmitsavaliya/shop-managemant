@@ -4,7 +4,8 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import {
   Card,
   CardContent,
@@ -18,9 +19,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Printer, ArrowLeft } from "lucide-react"
+import { Printer, ArrowLeft, Share2, Download, MessageSquare } from "lucide-react"
 import { formatIndianCurrency, numberToWords } from "@/lib/utils"
 import { format } from 'date-fns';
+import { toast } from "sonner";
 
 export default function BillDetailsPage() {
   const params = useParams();
@@ -34,6 +36,59 @@ export default function BillDetailsPage() {
   const handlePrint = () => {
     window.print();
   }
+
+  const handleDownloadPdf = () => {
+    const input = document.getElementById('print-section');
+    if (input) {
+      toast.info('Generating PDF...');
+      html2canvas(input, { scale: 2 }) // Increase scale for better quality
+        .then((canvas) => {
+          const imgData = canvas.toDataURL('image/png');
+          const pdf = new jsPDF('p', 'mm', 'a4');
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = pdf.internal.pageSize.getHeight();
+          const imgWidth = canvas.width;
+          const imgHeight = canvas.height;
+          const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+          const imgX = (pdfWidth - imgWidth * ratio) / 2;
+          const imgY = 0;
+          pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+          pdf.save(`invoice-${bill?.id}.pdf`);
+          toast.success('PDF downloaded successfully!');
+        })
+        .catch(() => {
+          toast.error('Failed to generate PDF.');
+        });
+    }
+  };
+
+  const handleShareWhatsApp = () => {
+    if(!bill) return;
+
+    const itemsSummary = billItems?.map(item => `${item.name} (x${item.qty}) - ${formatIndianCurrency(item.lineTotal)}`).join('\n');
+    
+    const message = `
+*Invoice from ${settings?.companyName || 'our company'}*
+
+*Bill No:* ${bill.id}
+*Date:* ${format(new Date(bill.dateISO), 'dd-MM-yyyy')}
+
+*Hi ${bill.customerName},*
+Here is your bill summary:
+-----------------------------------
+${itemsSummary}
+-----------------------------------
+*Subtotal:* ${formatIndianCurrency(bill.subtotal)}
+*Discount:* ${formatIndianCurrency(bill.discount)}
+*Tax:* ${formatIndianCurrency(bill.tax)}
+*Grand Total:* *${formatIndianCurrency(bill.total)}*
+
+Thank you for your business!
+    `;
+    
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message.trim())}`;
+    window.open(whatsappUrl, '_blank');
+  };
   
   if (!bill || !billItems || !settings) {
     return <div>Loading...</div>
@@ -56,10 +111,9 @@ export default function BillDetailsPage() {
     <style>{`
         @media print {
             body, html {
-              width: 210mm;
-              height: 297mm;
               margin: 0;
               padding: 0;
+              -webkit-print-color-adjust: exact;
             }
             body * {
                 visibility: hidden;
@@ -93,6 +147,10 @@ export default function BillDetailsPage() {
             .text-lg { font-size: 12px !important; }
             .text-2xl { font-size: 16px !important; }
             .mb-10 { margin-bottom: 2.5rem !important; }
+            table { page-break-inside: auto; }
+            tr    { page-break-inside: avoid; page-break-after: auto; }
+            thead { display: table-header-group; }
+            tfoot { display: table-footer-group; }
         }
     `}</style>
     <div className="space-y-4">
@@ -102,7 +160,9 @@ export default function BillDetailsPage() {
                 Back
             </Button>
             <div className="flex gap-2">
-                <Button onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Print</Button>
+                <Button onClick={handlePrint} variant="outline"><Printer className="mr-2 h-4 w-4" /> Print</Button>
+                <Button onClick={handleDownloadPdf} variant="outline"><Download className="mr-2 h-4 w-4" /> PDF</Button>
+                <Button onClick={handleShareWhatsApp}><MessageSquare className="mr-2 h-4 w-4" /> Share</Button>
             </div>
         </div>
         <Card id="print-section" className="w-full max-w-4xl mx-auto shadow-lg p-8 border">

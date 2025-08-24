@@ -45,7 +45,7 @@ export default function BillListPage() {
 
     const filteredCollection = searchTerm
       ? collection.filter(bill =>
-          bill.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          bill.displayId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
           bill.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
           bill.customerPhone?.includes(searchTerm)
         )
@@ -114,7 +114,7 @@ export default function BillListPage() {
           <TableBody>
             {bills?.map((bill) => (
               <TableRow key={bill.id}>
-                <TableCell className="font-medium">{bill.id}</TableCell>
+                <TableCell className="font-medium">{bill.displayId}</TableCell>
                 <TableCell>{bill.customerName || 'N/A'}</TableCell>
                 <TableCell>{format(new Date(bill.dateISO), 'dd-MM-yyyy')}</TableCell>
                 <TableCell className="text-right">{formatCurrency(bill.total, currency)}</TableCell>

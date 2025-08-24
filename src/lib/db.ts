@@ -15,7 +15,7 @@ export class ShopManagerDB extends Dexie {
     this.version(1).stores({
       shops: '++id, name',
       products: '++id, shopId, name, category, sku, barcode, quantity',
-      bills: '++id, shopId, dateISO',
+      bills: '++id, displayId, shopId, dateISO',
       billItems: '++id, billId, productId',
       users: '++id, email',
       settings: '&id',

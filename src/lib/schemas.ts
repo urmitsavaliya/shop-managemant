@@ -29,6 +29,7 @@ export type Product = z.infer<typeof ProductSchema>;
 
 export const BillSchema = z.object({
   id: z.string().optional(),
+  displayId: z.string().optional(), // The human-readable ID like "2024-25/0001"
   shopId: z.string(),
   customerName: z.string().optional(),
   customerPhone: z.string().optional(),
