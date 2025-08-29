@@ -82,7 +82,7 @@ export default function ProductsPage() {
     const filteredCollection = searchTerm 
       ? collection.filter(product => 
           product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          product.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.hsnSac?.toLowerCase().includes(searchTerm.toLowerCase()) ||
           product.barcode?.includes(searchTerm)
         )
       : collection;
@@ -143,7 +143,7 @@ export default function ProductsPage() {
         Name: p.name,
         Category: p.category,
         Brand: p.brand,
-        SKU: p.sku,
+        HSN_SAC: p.hsnSac,
         Price: p.price,
         Quantity: p.quantity,
     }));
@@ -196,7 +196,7 @@ export default function ProductsPage() {
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="search"
-                    placeholder="Search by Name, SKU, or Barcode..."
+                    placeholder="Search by Name, HSN, or Barcode..."
                     className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/2"
                     value={searchTerm}
                     onChange={(e) => {
@@ -361,3 +361,5 @@ export default function ProductsPage() {
     </>
   )
 }
+
+    

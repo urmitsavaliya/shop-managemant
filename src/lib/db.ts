@@ -14,7 +14,7 @@ export class ShopManagerDB extends Dexie {
     super('shop_manager');
     this.version(1).stores({
       shops: '++id, name',
-      products: '++id, shopId, name, category, sku, barcode, quantity',
+      products: '++id, shopId, name, category, hsnSac, barcode, quantity',
       bills: '++id, displayId, shopId, dateISO',
       billItems: '++id, billId, productId',
       users: '++id, email',
@@ -53,9 +53,11 @@ db.on('populate', async () => {
     });
 
     await db.products.bulkAdd([
-        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 499.00, quantity: 120, category: 'Accessories', sku: 'LW001', barcode: '123456789012', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 249.00, quantity: 250, category: 'Apparel', sku: 'CT002', barcode: '123456789013', gstPercentage: 12, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 1999.00, quantity: 5, category: 'Accessories', sku: 'SSW003', barcode: '123456789014', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 799.00, quantity: 80, category: 'Bags', sku: 'CB004', barcode: '123456789015', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 499.00, quantity: 120, category: 'Accessories', hsnSac: '4202', barcode: '123456789012', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 249.00, quantity: 250, category: 'Apparel', hsnSac: '6109', barcode: '123456789013', gstPercentage: 5, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 1999.00, quantity: 5, category: 'Accessories', hsnSac: '9102', barcode: '123456789014', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 799.00, quantity: 80, category: 'Bags', hsnSac: '4202', barcode: '123456789015', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
     ]);
 });
+
+    

@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useMemo, useState } from "react";
@@ -107,22 +108,23 @@ export default function ReportsPage() {
     }
     
     toast.info("Preparing sales report for export...");
-    const reportData = bills.map(b => {
+    const reportData = bills.flatMap(b => {
       const items = billItems.filter(item => item.billId === b.id);
-      return {
-        "Bill #": b.id,
+      return items.map(i => ({
+        "Bill #": b.displayId,
         "Date": format(new Date(b.dateISO), 'yyyy-MM-dd HH:mm'),
         "Customer Name": b.customerName || "N/A",
-        "Customer Phone": b.customerPhone || "N/A",
-        "Customer Email": b.customerEmail || "N/A",
-        "Customer Address": b.customerAddress || "N/A",
-        "Items Purchased": items.map(i => `${i.name} (x${i.qty})`).join(', '),
-        "Subtotal": b.subtotal,
-        "Discount": b.discount,
-        "Tax Rate (%)": b.taxRate,
-        "Tax Amount": b.tax,
-        "Total Amount": b.total,
-      }
+        "Product Name": i.name,
+        "HSN/SAC": i.hsnSac,
+        "Quantity": i.qty,
+        "Price Per Unit": i.price,
+        "Discount %": i.discountPercentage,
+        "Taxable Amount": i.taxableAmount,
+        "GST Rate %": i.gstPercentage,
+        "CGST": i.cgstAmount,
+        "SGST": i.sgstAmount,
+        "Total": i.lineTotal
+      }));
     });
 
     const csv = Papa.unparse(reportData);

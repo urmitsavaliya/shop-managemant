@@ -18,7 +18,7 @@ export const ProductSchema = z.object({
   quantity: z.number().int("Quantity must be an integer"),
   category: z.string().optional(),
   brand: z.string().optional(),
-  sku: z.string().optional(),
+  hsnSac: z.string().optional(),
   barcode: z.string().optional(),
   imageUrl: z.string().optional(),
   gstPercentage: z.number().optional(),
@@ -92,3 +92,5 @@ export const SettingsSchema = z.object({
   companyState: z.string().optional(),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;
+
+    

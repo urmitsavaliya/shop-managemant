@@ -165,7 +165,7 @@ export default function BillingPage() {
       ...currentItem,
       productId: product.id!,
       name: product.name,
-      hsnSac: product.sku || '', // Assuming HSN/SAC is stored in sku
+      hsnSac: product.hsnSac || '',
       price: product.price,
       gstPercentage: product.gstPercentage || settings?.taxRate || 0,
       discountPercentage: currentItem.discountPercentage // Keep existing discount or you could use a product default
@@ -427,3 +427,5 @@ export default function BillingPage() {
     </div>
   );
 }
+
+    
