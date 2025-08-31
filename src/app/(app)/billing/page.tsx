@@ -62,7 +62,7 @@ export default function BillingPage() {
     unit: 'Pcs',
     price: 0,
     discountPercentage: settings?.defaultDiscountPercentage ?? 0,
-    gstPercentage: settings?.taxRate ?? 0,
+    gstPercentage: 0,
     taxableAmount: 0,
     cgstAmount: 0,
     sgstAmount: 0,
@@ -150,9 +150,10 @@ export default function BillingPage() {
 
 
   const handleItemChange = (index: number, field: keyof BillItemWithUniqueId, value: any) => {
-    const updatedItems = [...items];
-    updatedItems[index] = { ...updatedItems[index], [field]: value };
-    setItems(updatedItems);
+    const newItems = [...items];
+    const changedItem = { ...newItems[index], [field]: value };
+    newItems[index] = changedItem;
+    setItems(newItems);
   };
   
   const handleProductSelect = (index: number, product: Product) => {
@@ -165,7 +166,7 @@ export default function BillingPage() {
       name: product.name,
       hsnSac: product.hsnSac || '',
       price: product.price,
-      gstPercentage: product.gstPercentage ?? settings?.taxRate ?? 0,
+      gstPercentage: product.gstPercentage ?? 0,
     };
 
     if (index === items.length - 1) {
@@ -424,5 +425,3 @@ export default function BillingPage() {
     </div>
   );
 }
-
-    

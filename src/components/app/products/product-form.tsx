@@ -19,7 +19,6 @@ import { ProductSchema, type Product } from "@/lib/schemas"
 import { useAppStore } from "@/store/app"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
-import { getGstRateForHsn } from "@/lib/hsn-data"
 
 interface ProductFormProps {
   product?: Product;
@@ -49,15 +48,6 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
       gstPercentage: 0,
     },
   })
-
-  const handleHsnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const hsn = e.target.value;
-      form.setValue('hsnSac', hsn);
-      const rate = getGstRateForHsn(hsn);
-      if (rate !== null) {
-          form.setValue('gstPercentage', rate);
-      }
-  };
 
   async function onSubmit(values: z.infer<typeof ProductSchema>) {
     if (!currentShopId) {
@@ -179,7 +169,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
                 <FormItem>
                 <FormLabel>HSN / SAC</FormLabel>
                 <FormControl>
-                    <Input placeholder="e.g. 610910" {...field} onChange={handleHsnChange} />
+                    <Input placeholder="e.g. 610910" {...field} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>
@@ -222,5 +212,3 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
     </Form>
   )
 }
-
-    

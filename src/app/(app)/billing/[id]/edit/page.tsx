@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -68,7 +67,7 @@ export default function EditBillingPage() {
     unit: 'Pcs',
     price: 0,
     discountPercentage: settings?.defaultDiscountPercentage ?? 0,
-    gstPercentage: settings?.taxRate ?? 0,
+    gstPercentage: 0,
     taxableAmount: 0,
     cgstAmount: 0,
     sgstAmount: 0,
@@ -163,7 +162,7 @@ export default function EditBillingPage() {
       name: product.name,
       hsnSac: product.hsnSac || '',
       price: product.price,
-      gstPercentage: settings?.taxRate ?? 0,
+      gstPercentage: product.gstPercentage ?? 0,
     };
     updatedItems[index] = newItem;
     setItems(updatedItems);
@@ -422,5 +421,3 @@ export default function EditBillingPage() {
     </div>
   );
 }
-
-    
