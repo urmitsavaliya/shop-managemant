@@ -39,6 +39,7 @@ db.on('populate', async () => {
         theme: 'system',
         currency: 'INR',
         lowStockThreshold: 10,
+        defaultDiscountPercentage: 0,
         expiryWarningDays: 30,
         invoiceLogo: '',
         companyName: 'Your Company LLC',
@@ -59,10 +60,10 @@ db.on('populate', async () => {
     });
 
     await db.products.bulkAdd([
-        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 499.00, quantity: 120, category: 'Accessories', hsnSac: '4202', sku: 'LW-001', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 249.00, quantity: 250, category: 'Apparel', hsnSac: '6109', sku: 'TS-BLK-M', gstPercentage: 5, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 1999.00, quantity: 5, category: 'Accessories', hsnSac: '9102', sku: 'SW-01-SLV', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 799.00, quantity: 80, category: 'Bags', hsnSac: '4202', sku: 'BP-CNV-GRN', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 499.00, quantity: 120, category: 'Accessories', hsnSac: '4202', sku: 'LW-001', barcode: '8901234567890', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 249.00, quantity: 250, category: 'Apparel', hsnSac: '6109', sku: 'TS-BLK-M', barcode: '8901234567891', gstPercentage: 5, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 1999.00, quantity: 5, category: 'Accessories', hsnSac: '9102', sku: 'SW-01-SLV', barcode: '8901234567892', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 799.00, quantity: 80, category: 'Bags', hsnSac: '4202', sku: 'BP-CNV-GRN', barcode: '8901234567893', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
     ]);
 
     await db.suppliers.bulkAdd([

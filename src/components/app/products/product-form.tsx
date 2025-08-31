@@ -21,7 +21,7 @@ import { useAppStore } from "@/store/app"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon, ScanLine } from "lucide-react"
 import { Calendar } from "@/components/ui/calendar"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
@@ -34,7 +34,7 @@ interface ProductFormProps {
 
 const categories = ["Grocery", "Electronics", "Clothes", "Accessories", "Home Goods", "Books", "Other"];
 
-const formSchema = ProductSchema.omit({ brand: true, barcode: true });
+const formSchema = ProductSchema.omit({ brand: true });
 
 export function ProductForm({ product, onClose }: ProductFormProps) {
   const { currentShopId } = useAppStore();
@@ -53,6 +53,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
       quantity: 0,
       category: "",
       sku: "",
+      barcode: "",
       hsnSac: "",
       gstPercentage: 0,
       expiryDate: undefined,
@@ -173,6 +174,24 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
               )}
             />
         </div>
+         <FormField
+            control={form.control}
+            name="barcode"
+            render={({ field }) => (
+            <FormItem>
+                <FormLabel>Barcode</FormLabel>
+                <div className="flex gap-2">
+                    <FormControl>
+                        <Input placeholder="e.g. 8901234567890" {...field} />
+                    </FormControl>
+                    <Button type="button" variant="outline" size="icon" disabled>
+                        <ScanLine className="h-4 w-4" />
+                    </Button>
+                </div>
+                <FormMessage />
+            </FormItem>
+            )}
+        />
         <div className="grid grid-cols-2 gap-4">
             <FormField
             control={form.control}

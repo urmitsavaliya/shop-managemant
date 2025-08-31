@@ -82,7 +82,8 @@ export default function ProductsPage() {
     const filteredCollection = searchTerm 
       ? collection.filter(product => 
           product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          product.sku?.toLowerCase().includes(searchTerm.toLowerCase())
+          product.sku?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          product.barcode?.toLowerCase().includes(searchTerm.toLowerCase())
         )
       : collection;
       
@@ -169,6 +170,7 @@ export default function ProductsPage() {
         Quantity: p.quantity,
         'GST %': p.gstPercentage,
         'SKU Code': p.sku,
+        'Barcode': p.barcode,
         'Expiry Date': p.expiryDate ? format(new Date(p.expiryDate), 'yyyy-MM-dd') : ''
     }));
     
@@ -220,7 +222,7 @@ export default function ProductsPage() {
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="search"
-                    placeholder="Search by Name or SKU..."
+                    placeholder="Search by Name, SKU, or Barcode..."
                     className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/2"
                     value={searchTerm}
                     onChange={(e) => {
