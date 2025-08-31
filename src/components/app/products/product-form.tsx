@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -28,7 +27,7 @@ interface ProductFormProps {
 
 const categories = ["Grocery", "Electronics", "Clothes", "Accessories", "Home Goods", "Books", "Other"];
 
-const formSchema = ProductSchema.omit({ hsnSac: true, brand: true });
+const formSchema = ProductSchema.omit({ hsnSac: true, brand: true, barcode: true });
 
 export function ProductForm({ product, onClose }: ProductFormProps) {
   const { currentShopId } = useAppStore();

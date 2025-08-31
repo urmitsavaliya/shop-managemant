@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useMemo, useState } from "react";
@@ -120,7 +119,6 @@ export default function ReportsPage() {
         "Price Per Unit": i.price,
         "Discount %": i.discountPercentage,
         "Taxable Amount": i.taxableAmount,
-        "GST Rate %": i.gstPercentage,
         "CGST": i.cgstAmount,
         "SGST": i.sgstAmount,
         "Total": i.lineTotal
@@ -225,5 +223,3 @@ export default function ReportsPage() {
     </div>
   )
 }
-
-    

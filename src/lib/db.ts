@@ -58,5 +58,3 @@ db.on('populate', async () => {
         { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 799.00, quantity: 80, category: 'Bags', hsnSac: '4202', barcode: '123456789015', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
     ]);
 });
-
-    
