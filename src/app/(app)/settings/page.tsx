@@ -173,11 +173,11 @@ export default function SettingsPage() {
                     name="taxRate"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Default Tax Rate (%)</FormLabel>
+                        <FormLabel>Default GST Rate (%)</FormLabel>
                         <FormControl>
                             <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
                         </FormControl>
-                        <FormDescription>Default tax rate for billing.</FormDescription>
+                        <FormDescription>Default GST rate for billing.</FormDescription>
                         <FormMessage />
                         </FormItem>
                     )}
