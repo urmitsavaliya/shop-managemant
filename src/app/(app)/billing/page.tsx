@@ -99,7 +99,7 @@ export default function BillingPage() {
   const generateDocNumber = useCallback(async () => {
     if (!currentShopId) return;
     const today = new Date();
-    const financialYear = today.getMonth() >= 3 ? `${'${'}today.getFullYear()}-${'(today.getFullYear() + 1).toString().slice(-2)}` : `${'${'}today.getFullYear() - 1}-${'${'}today.getFullYear().toString().slice(-2)}`;
+    const financialYear = today.getMonth() >= 3 ? `${today.getFullYear()}-${(today.getFullYear() + 1).toString().slice(-2)}` : `${today.getFullYear() - 1}-${today.getFullYear().toString().slice(-2)}`;
     
     const yearStart = new Date(today.getFullYear(), 3, 1);
     if (today.getMonth() < 3) {
@@ -425,3 +425,5 @@ export default function BillingPage() {
     </div>
   );
 }
+
+    
