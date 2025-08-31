@@ -64,7 +64,6 @@ export default function SettingsPage() {
         id: 'app',
         theme: 'system',
         currency: 'USD',
-        taxRate: 0,
         defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
@@ -168,20 +167,6 @@ export default function SettingsPage() {
                   />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="taxRate"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Default GST Rate (%)</FormLabel>
-                        <FormControl>
-                            <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
-                        </FormControl>
-                        <FormDescription>Default GST rate for billing.</FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                  />
                    <FormField
                     control={form.control}
                     name="defaultDiscountPercentage"

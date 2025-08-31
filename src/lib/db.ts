@@ -31,7 +31,6 @@ db.on('populate', async () => {
         id: 'app',
         theme: 'system',
         currency: 'INR',
-        taxRate: 18,
         defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
         invoiceLogo: '',
