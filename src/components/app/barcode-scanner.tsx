@@ -14,9 +14,8 @@ interface BarcodeScannerProps {
 export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  
-  // --- This is a simulation since we cannot add a real barcode scanning library ---
   const [simulatedBarcode, setSimulatedBarcode] = useState("");
+
   const handleSimulateScan = () => {
     if (simulatedBarcode) {
         onScan(simulatedBarcode);
@@ -26,29 +25,37 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
         })
     }
   }
-  // --- End simulation ---
 
   useEffect(() => {
     const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        setHasCameraPermission(true);
+      // Only run this logic in the browser
+      if (typeof window !== 'undefined' && 'mediaDevices' in navigator) {
+        try {
+          // Check for permission without prompting immediately
+          const permission = await navigator.permissions.query({ name: 'camera' as PermissionName });
+          if (permission.state === 'granted') {
+             const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+             setHasCameraPermission(true);
+             if (videoRef.current) videoRef.current.srcObject = stream;
+          } else {
+            setHasCameraPermission(permission.state === 'granted');
+          }
 
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
+          permission.onchange = () => {
+            setHasCameraPermission(permission.state === 'granted');
+          };
+
+        } catch (error) {
+          console.error('Error checking camera permissions:', error);
+          setHasCameraPermission(false);
         }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
+      } else {
         setHasCameraPermission(false);
-        toast.error('Camera Access Denied', {
-            description: 'Please enable camera permissions in your browser settings to use this feature.'
-        })
       }
     };
 
     getCameraPermission();
 
-    // Cleanup function to stop video stream
     return () => {
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
@@ -56,38 +63,25 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
       }
     };
   }, []);
-  
-  // Placeholder for real barcode detection logic
-  useEffect(() => {
-    if (hasCameraPermission && videoRef.current) {
-      // In a real implementation, you would use a library like `zxing-js` or `scandit-sdk`
-      // to process video frames and detect barcodes.
-      // e.g. const codeReader = new BrowserMultiFormatReader();
-      // codeReader.decodeFromVideoDevice(undefined, videoRef.current, (result, err) => { ... });
-      console.log("Barcode scanning would be active here.");
-    }
-  }, [hasCameraPermission, onScan]);
-
 
   return (
     <div className="space-y-4">
-        <div className="relative w-full aspect-video bg-muted rounded-md overflow-hidden">
-            <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-            {hasCameraPermission === false && (
-                <div className="absolute inset-0 flex items-center justify-center p-4">
-                     <Alert variant="destructive">
-                        <AlertTitle>Camera Access Required</AlertTitle>
-                        <AlertDescription>
-                            Please allow camera access in your browser to use the scanner. You can simulate scanning below.
-                        </AlertDescription>
-                    </Alert>
-                </div>
+        <div className="relative w-full aspect-video bg-muted rounded-md overflow-hidden flex items-center justify-center">
+            {hasCameraPermission ? (
+                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+            ) : (
+                 <Alert variant="destructive">
+                    <AlertTitle>Camera Access Required</AlertTitle>
+                    <AlertDescription>
+                        Please allow camera access in your browser to use the scanner. You can simulate scanning below.
+                    </AlertDescription>
+                </Alert>
             )}
+             <div className="absolute inset-x-0 bottom-2 text-center p-2 bg-black/50 text-white text-xs">
+                The camera is for presentation. Use the input below to simulate a scan.
+            </div>
         </div>
         <div>
-            <p className="text-sm text-muted-foreground text-center mb-2">
-                Barcode scanning is not fully implemented. Please simulate a scan below.
-            </p>
             <div className="flex w-full max-w-sm items-center space-x-2 mx-auto">
                 <Input 
                     type="text" 
@@ -102,5 +96,3 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
     </div>
   );
 }
-
-    

@@ -65,7 +65,7 @@ export default function BillingPage() {
     qty: 1,
     unit: 'Pcs',
     price: 0,
-    discountPercentage: settings?.defaultDiscountPercentage ?? 0,
+    discountPercentage: 0,
     cgstPercentage: 0,
     sgstPercentage: 0,
     taxableAmount: 0,
@@ -74,7 +74,7 @@ export default function BillingPage() {
     lineTotal: 0,
     productId: '',
     uniqueId: crypto.randomUUID()
-  }), [settings]);
+  }), []);
 
 
   const [docType, setDocType] = useState('Estimate');
@@ -273,7 +273,6 @@ export default function BillingPage() {
             const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
             const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
             const totalTaxable = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
             
             const newBillId = crypto.randomUUID();
 
@@ -294,7 +293,6 @@ export default function BillingPage() {
                 total: finalGrandTotal,
                 roundOff: roundOff,
                 termsAndConditions: terms,
-                taxRate: effectiveTaxRate,
             };
             await db.bills.add(newBill as any);
 
