@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { X, PlusCircle, Save, ChevronsUpDown } from 'lucide-react';
+import { X, PlusCircle, Save, ChevronsUpDown, ScanLine } from 'lucide-react';
 import { numberToWords, formatIndianCurrency, formatCurrency } from '@/lib/utils';
 import {
   AlertDialog,
@@ -43,6 +43,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { BarcodeScanner } from '@/components/app/barcode-scanner';
 
 const units = ["Pcs", "Dzn", "Pair", "Per", "Box", "Kg", "Mtr"];
 
@@ -55,6 +57,7 @@ export default function BillingPage() {
   const products = useLiveQuery(() => currentShopId ? db.products.where('shopId').equals(currentShopId).toArray() : [], [currentShopId]);
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const [openCombobox, setOpenCombobox] = useState<number | null>(null);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
   
   const initialItem = useMemo((): BillItemWithUniqueId => ({
     name: '',
@@ -160,6 +163,49 @@ export default function BillingPage() {
     setItems(newItems);
   };
   
+  const addProductToBill = (product: Product) => {
+      const existingItemIndex = items.findIndex(item => item.productId === product.id && item.name); // only check filled items
+      
+      const updatedItems = [...items];
+
+      if (existingItemIndex > -1) {
+          // Product already exists, increment quantity
+          const existingItem = updatedItems[existingItemIndex];
+          updatedItems[existingItemIndex] = {
+              ...existingItem,
+              qty: existingItem.qty + 1
+          };
+      } else {
+          // Product not in bill, add as a new item
+          const newItem: BillItemWithUniqueId = {
+            ...initialItem,
+            productId: product.id!,
+            name: product.name,
+            hsnSac: product.hsnSac || '',
+            price: product.price,
+            cgstPercentage: (product.gstPercentage ?? 0) / 2,
+            sgstPercentage: (product.gstPercentage ?? 0) / 2,
+            discountPercentage: settings?.defaultDiscountPercentage ?? 0,
+            uniqueId: crypto.randomUUID(),
+          };
+
+          // Find the first empty row to replace, or add to the end
+          const emptyIndex = items.findIndex(item => !item.name);
+          if (emptyIndex > -1) {
+              updatedItems[emptyIndex] = newItem;
+          } else {
+              updatedItems.push(newItem);
+          }
+
+          // Ensure there's always a blank row at the end
+          const isLastRowFilled = updatedItems.every(item => item.name);
+          if(isLastRowFilled) {
+             updatedItems.push({ ...initialItem, uniqueId: crypto.randomUUID() });
+          }
+      }
+      setItems(updatedItems);
+  }
+
   const handleProductSelect = (index: number, product: Product) => {
     const updatedItems = [...items];
     const currentItem = updatedItems[index];
@@ -182,6 +228,23 @@ export default function BillingPage() {
     }
     setOpenCombobox(null);
   }
+
+  const handleBarcodeScanned = async (barcode: string) => {
+    setIsScannerOpen(false);
+    if (!currentShopId) {
+        toast.error("Please select a shop first.");
+        return;
+    }
+    
+    const product = await db.products.where({ shopId: currentShopId, barcode: barcode }).first();
+    
+    if (product) {
+        addProductToBill(product);
+        toast.success(`'${product.name}' added to bill.`);
+    } else {
+        toast.error("Product not found", { description: `No product with barcode '${barcode}' was found in this shop.`});
+    }
+  };
 
   const addNewItem = () => {
     setItems([...items, { ...initialItem, uniqueId: crypto.randomUUID() }]);
@@ -255,6 +318,7 @@ export default function BillingPage() {
   };
 
   return (
+    <>
     <div className="space-y-4">
       <Card>
         <CardHeader>
@@ -385,7 +449,10 @@ export default function BillingPage() {
               </TableBody>
             </Table>
           </div>
-          <Button onClick={addNewItem} variant="outline"><PlusCircle className="mr-2 h-4 w-4" /> Add New Item</Button>
+          <div className="flex gap-2">
+            <Button onClick={addNewItem} variant="outline"><PlusCircle className="mr-2 h-4 w-4" /> Add New Item</Button>
+            <Button onClick={() => setIsScannerOpen(true)} variant="outline"><ScanLine className="mr-2 h-4 w-4" /> Scan Product</Button>
+          </div>
 
           {/* Summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -431,6 +498,16 @@ export default function BillingPage() {
         </CardFooter>
       </Card>
     </div>
+
+    <Dialog open={isScannerOpen} onOpenChange={setIsScannerOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Scan Barcode</DialogTitle>
+            </DialogHeader>
+            <BarcodeScanner onScan={handleBarcodeScanned} />
+        </DialogContent>
+    </Dialog>
+    </>
   );
 }
 
