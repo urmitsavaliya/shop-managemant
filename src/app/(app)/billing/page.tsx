@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -62,7 +61,7 @@ export default function BillingPage() {
     qty: 1,
     unit: 'Pcs',
     price: 0,
-    discountPercentage: settings?.defaultDiscountPercentage ?? 0,
+    discountPercentage: 0,
     cgstPercentage: 0,
     sgstPercentage: 0,
     taxableAmount: 0,
@@ -71,7 +70,7 @@ export default function BillingPage() {
     lineTotal: 0,
     productId: '',
     uniqueId: crypto.randomUUID()
-  }), [settings]);
+  }), []);
 
 
   const [docType, setDocType] = useState('Estimate');
@@ -153,10 +152,8 @@ export default function BillingPage() {
 
 
   const handleItemChange = (index: number, field: keyof BillItem, value: any) => {
-    const updatedItems = [...items];
     const newItems = [...items];
-    const changedItem = { ...newItems[index], [field]: value };
-    newItems[index] = changedItem;
+    (newItems[index] as any)[field] = value;
     setItems(newItems);
   };
   
@@ -172,7 +169,6 @@ export default function BillingPage() {
       price: product.price,
       cgstPercentage: (product.gstPercentage ?? 0) / 2,
       sgstPercentage: (product.gstPercentage ?? 0) / 2,
-      discountPercentage: currentItem.discountPercentage
     };
 
     if (index === items.length - 1) {
@@ -203,14 +199,12 @@ export default function BillingPage() {
     }
 
     try {
-        const billId = await db.transaction('rw', db.bills, db.billItems, async () => {
-            const calculatedItems = calculateTotals(items);
-            const finalSubTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const finalDiscount = calculatedItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
-            const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
-            const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
-            const totalTaxable = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
+        const billId = await db.transaction('rw', db.bills, db.billItems, db.products, async () => {
+            const finalItems = calculateTotals(items.filter(item => item.name));
+            const finalSubTotal = finalItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
+            const finalDiscount = finalItems.reduce((acc, item) => acc + ((item.qty * item.price) * (item.discountPercentage ?? 0) / 100), 0);
+            const finalTotalTax = finalItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
+            const finalGrandTotal = (finalSubTotal - finalDiscount) + finalTotalTax + roundOff;
             
             const newBillId = crypto.randomUUID();
 
@@ -225,22 +219,30 @@ export default function BillingPage() {
                 customerGstin: customerGstin,
                 customerState: customerState,
                 dateISO: docDate.toISOString(),
-                subtotal: finalSubTotal + finalDiscount,
+                subtotal: finalSubTotal,
                 discount: finalDiscount,
                 tax: finalTotalTax,
                 total: finalGrandTotal,
                 roundOff: roundOff,
                 termsAndConditions: terms,
-                taxRate: effectiveTaxRate,
             };
             await db.bills.add(newBill as any);
 
-            const billItemsToAdd = calculatedItems.filter(item => item.name).map(({uniqueId, ...item}) => ({
+            const billItemsToAdd = finalItems.map(({uniqueId, ...item}) => ({
                 id: crypto.randomUUID(),
                 billId: newBill.id,
                 ...item
             }));
             await db.billItems.bulkAdd(billItemsToAdd as any);
+
+            // Update product quantities
+            for (const item of finalItems) {
+                if (item.productId) {
+                   await db.products.where({id: item.productId}).modify(p => {
+                       p.quantity -= item.qty
+                   });
+                }
+            }
 
             return newBill.id;
         });
@@ -433,5 +435,3 @@ export default function BillingPage() {
     </div>
   );
 }
-
-    

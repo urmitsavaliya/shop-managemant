@@ -3,7 +3,6 @@
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { usePathname, useRouter } from "next/navigation"
-import Link from "next/link"
 
 export default function BillingLayout({
   children,

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import Image from "next/image"
 import { useLiveQuery } from "dexie-react-hooks"
 import Papa from "papaparse"
@@ -59,6 +59,7 @@ import { toast } from "sonner"
 import { ProductForm } from "@/components/app/products/product-form"
 import { saveAs } from "file-saver"
 import { formatCurrency } from "@/lib/utils";
+import { isAfter, subDays, format } from "date-fns";
 
 const PRODUCTS_PER_PAGE = 15;
 
@@ -94,6 +95,28 @@ export default function ProductsPage() {
     return { products: productsData, totalProducts: total };
   }, [currentShopId, searchTerm, currentPage], { products: [], totalProducts: 0 });
 
+  useEffect(() => {
+    if (!products) return;
+    const now = new Date();
+    const expiryThreshold = subDays(now, -30); // 30 days from now
+
+    products.forEach(p => {
+        if(p.quantity <= (settings?.lowStockThreshold ?? 10)) {
+            toast.warning(`Low Stock: ${p.name}`, {
+                description: `Only ${p.quantity} left in stock.`,
+                id: `low-stock-${p.id}`
+            })
+        }
+        if (p.expiryDate && isAfter(new Date(p.expiryDate), now) && isAfter(expiryThreshold, new Date(p.expiryDate))) {
+             toast.warning(`Expiry Alert: ${p.name}`, {
+                description: `Product expires on ${format(new Date(p.expiryDate), 'PPP')}.`,
+                id: `expiry-${p.id}`
+            })
+        }
+    })
+
+  }, [products, settings?.lowStockThreshold])
+
   const totalPages = Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
 
   const handlePreviousPage = () => {
@@ -104,7 +127,9 @@ export default function ProductsPage() {
     setCurrentPage((prev) => Math.min(totalPages, prev + 1));
   };
 
-  const lowStockThreshold = useLiveQuery(() => db.settings.get('app').then(s => s?.lowStockThreshold ?? 10), [], 10);
+  const lowStockThreshold = settings?.lowStockThreshold ?? 10;
+  const expiryWarningDays = settings?.expiryWarningDays ?? 30;
+  const soonToExpireDate = subDays(new Date(), -expiryWarningDays);
 
   const handleAdd = () => {
     setSelectedProduct(undefined);
@@ -143,7 +168,8 @@ export default function ProductsPage() {
         Price: p.price,
         Quantity: p.quantity,
         'GST %': p.gstPercentage,
-        'SKU Code': p.sku
+        'SKU Code': p.sku,
+        'Expiry Date': p.expiryDate ? format(new Date(p.expiryDate), 'yyyy-MM-dd') : ''
     }));
     
     const csv = Papa.unparse(dataForCsv);
@@ -169,7 +195,7 @@ export default function ProductsPage() {
                 updatedAt: new Date().toISOString(),
             }));
 
-            await db.products.bulkAdd(productsToAdd);
+            await db.products.bulkAdd(productsToAdd as any);
             toast.success("Import successful", { description: `${productsToAdd.length} products imported.`});
           } catch(e) {
             console.error(e);
@@ -239,6 +265,7 @@ export default function ProductsPage() {
                   <TableHead>Category</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Stock</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
                   </TableHead>
@@ -261,11 +288,18 @@ export default function ProductsPage() {
                     <TableCell>{product.category}</TableCell>
                     <TableCell>{formatCurrency(product.price, currency)}</TableCell>
                     <TableCell>
-                      {product.quantity <= lowStockThreshold ? (
-                        <Badge variant="destructive">Low Stock ({product.quantity})</Badge>
-                      ) : (
-                        product.quantity
-                      )}
+                      {product.quantity}
+                    </TableCell>
+                    <TableCell>
+                        {product.quantity <= lowStockThreshold && (
+                            <Badge variant="destructive">Low Stock</Badge>
+                        )}
+                        {product.expiryDate && isAfter(soonToExpireDate, new Date(product.expiryDate)) && (
+                             <Badge variant="warning" className="ml-2">Expires Soon</Badge>
+                        )}
+                         {product.quantity > lowStockThreshold && (!product.expiryDate || isAfter(new Date(product.expiryDate), soonToExpireDate)) && (
+                             <Badge variant="secondary">In Stock</Badge>
+                         )}
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>

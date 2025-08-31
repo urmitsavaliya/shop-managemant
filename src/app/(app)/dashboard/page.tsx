@@ -18,10 +18,14 @@ import {
   Package,
   CreditCard,
   ShoppingBag,
+  TrendingUp,
+  PieChart as PieIcon,
+  Archive
 } from "lucide-react"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 import { formatCurrency } from "@/lib/utils";
 
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
 export default function DashboardPage() {
   const { currentShopId } = useAppStore();
@@ -40,30 +44,38 @@ export default function DashboardPage() {
       .toArray();
   }, [currentShopId], []);
 
-  const lowStockProductsCount = useLiveQuery(async () => {
-    if(!currentShopId) return 0;
+  const billItems = useLiveQuery(async () => {
+    if (!bills || bills.length === 0) return [];
+    const billIds = bills.map(b => b.id!);
+    return db.billItems.where('billId').anyOf(billIds).toArray();
+  }, [bills], []);
+
+  const { lowStockProductsCount, totalStockValue } = useLiveQuery(async () => {
+    if(!currentShopId) return { lowStockProductsCount: 0, totalStockValue: 0 };
     const settings = await db.settings.get('app');
     const threshold = settings?.lowStockThreshold ?? 10;
-    return db.products
-        .where('shopId').equals(currentShopId)
-        .and(p => p.quantity < threshold)
-        .count();
-  }, [currentShopId], 0);
+    const products = await db.products.where('shopId').equals(currentShopId).toArray();
+    
+    const lowStock = products.filter(p => p.quantity < threshold).length;
+    const stockValue = products.reduce((acc, p) => acc + (p.price * p.quantity), 0);
+
+    return { lowStockProductsCount: lowStock, totalStockValue: stockValue };
+  }, [currentShopId], { lowStockProductsCount: 0, totalStockValue: 0 });
 
 
   const kpis = useMemo(() => {
-    if (!bills || bills.length === 0) return { totalSales: 0, billsToday: 0, avgBillValue: 0 };
+    if (!bills || bills.length === 0) return { totalSales: 0, totalTax: 0, avgBillValue: 0 };
     
-    const todayBills = bills.filter(b => new Date(b.dateISO) >= todayStart);
     const totalSales = bills.reduce((sum, bill) => sum + bill.total, 0);
+    const totalTax = bills.reduce((sum, bill) => sum + bill.tax, 0);
     const avgBillValue = bills.length > 0 ? totalSales / bills.length : 0;
     
     return {
       totalSales,
-      billsToday: todayBills.length,
+      totalTax,
       avgBillValue,
     }
-  }, [bills, todayStart]);
+  }, [bills]);
 
   const dailySalesData = useMemo(() => {
      if (!bills) return [];
@@ -80,6 +92,18 @@ export default function DashboardPage() {
       });
       return Object.keys(salesByDay).map(day => ({ name: day, sales: salesByDay[day] }));
   }, [bills]);
+  
+  const productSalesData = useMemo(() => {
+    if(!billItems) return [];
+    const salesByProduct: {[key: string]: { name: string, value: number}} = {};
+    billItems.forEach(item => {
+      if(!salesByProduct[item.productId]) {
+        salesByProduct[item.productId] = { name: item.name, value: 0 };
+      }
+      salesByProduct[item.productId].value += item.lineTotal;
+    });
+    return Object.values(salesByProduct).sort((a,b) => b.value - a.value).slice(0, 5);
+  }, [billItems]);
 
 
   return (
@@ -88,7 +112,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Total Sales (Last 30d)
+              Total Sales (30d)
             </CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
@@ -115,13 +139,13 @@ export default function DashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Sales Today</CardTitle>
+            <CardTitle className="text-sm font-medium">Total GST (30d)</CardTitle>
             <ShoppingBag className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{kpis.billsToday}</div>
+            <div className="text-2xl font-bold">{formatCurrency(kpis.totalTax, currency)}</div>
             <p className="text-xs text-muted-foreground">
-              Total bills generated today
+              Total tax collected
             </p>
           </CardContent>
         </Card>
@@ -140,32 +164,55 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Sales Overview</CardTitle>
-          <CardDescription>A summary of your sales over the last 30 days.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={dailySalesData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis tickFormatter={(value) => formatCurrency(value as number, currency, true)} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--background))',
-                    borderColor: 'hsl(var(--border))'
-                  }}
-                  formatter={(value) => formatCurrency(value as number, currency)}
-                />
-                <Legend />
-                <Line dataKey="sales" fill="hsl(var(--primary))" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
+            <CardHeader>
+            <CardTitle className="flex items-center gap-2"><TrendingUp className="h-5 w-5" /> Sales Overview</CardTitle>
+            <CardDescription>A summary of your sales over the last 30 days.</CardDescription>
+            </CardHeader>
+            <CardContent>
+            <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={dailySalesData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis tickFormatter={(value) => formatCurrency(value as number, currency, true)} />
+                    <Tooltip
+                    contentStyle={{
+                        backgroundColor: 'hsl(var(--background))',
+                        borderColor: 'hsl(var(--border))'
+                    }}
+                    formatter={(value) => formatCurrency(value as number, currency)}
+                    />
+                    <Legend />
+                    <Line dataKey="sales" fill="hsl(var(--primary))" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
+                </LineChart>
+                </ResponsiveContainer>
+            </div>
+            </CardContent>
+        </Card>
+        <Card className="lg:col-span-3">
+             <CardHeader>
+                <CardTitle className="flex items-center gap-2"><PieIcon className="h-5 w-5" /> Top 5 Products by Sales</CardTitle>
+                <CardDescription>See which products are your top performers.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                    <Pie data={productSalesData} cx="50%" cy="50%" labelLine={false} outerRadius={100} fill="#8884d8" dataKey="value" nameKey="name" label={({name, percent}) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                        {productSalesData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number, currency)} />
+                    <Legend />
+                    </PieChart>
+                </ResponsiveContainer>
+                </div>
+            </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

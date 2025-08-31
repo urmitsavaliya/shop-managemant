@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,7 +10,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -36,7 +34,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "next-themes"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import Link from "next/link"
+import { ExportDataButton } from "@/components/app/export-data-button"
+import { ImportDataButton } from "@/components/app/import-data-button"
+
 
 const currencies = [
     { value: 'USD', label: 'USD - United States Dollar' },
@@ -64,8 +64,8 @@ export default function SettingsPage() {
         id: 'app',
         theme: 'system',
         currency: 'USD',
-        defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
+        expiryWarningDays: 30,
         invoiceLogo: '',
         companyName: '',
         companyAddress: '',
@@ -169,14 +169,14 @@ export default function SettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                    <FormField
                     control={form.control}
-                    name="defaultDiscountPercentage"
+                    name="expiryWarningDays"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Default Discount (%)</FormLabel>
+                        <FormLabel>Expiry Warning (Days)</FormLabel>
                         <FormControl>
-                            <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
+                            <Input type="number" placeholder="30" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
                         </FormControl>
-                        <FormDescription>Default discount for billing items.</FormDescription>
+                        <FormDescription>Days before expiry to show a warning.</FormDescription>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -289,27 +289,6 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-                <CardTitle>Account</CardTitle>
-                <CardDescription>
-                    Manage your account settings.
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <div className="flex items-center gap-4 rounded-lg border p-4">
-                    <Avatar className="h-16 w-16">
-                        <AvatarImage src="https://placehold.co/80x80.png" alt="User" />
-                        <AvatarFallback>U</AvatarFallback>
-                    </Avatar>
-                    <div className="space-y-1">
-                        <p className="text-sm font-medium leading-none">User</p>
-                        <p className="text-sm text-muted-foreground">user@example.com</p>
-                    </div>
-                </div>
-            </CardContent>
-          </Card>
-
 
           <Card>
             <CardHeader>
@@ -351,6 +330,19 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
           
+          <Card>
+             <CardHeader>
+                <CardTitle>Data Management</CardTitle>
+                 <CardDescription>
+                    Backup or restore your application data.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex gap-4">
+                <ExportDataButton />
+                <ImportDataButton />
+            </CardContent>
+          </Card>
+
 
           <Button type="submit">Save All Settings</Button>
         </form>

@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -46,7 +45,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const units = ["Pcs", "Dzn", "Pair", "Per", "Box", "Kg", "Mtr"];
 
-type BillItemWithUniqueId = Omit<BillItem, 'id' | 'billId'> & { uniqueId: string };
+type BillItemWithUniqueId = Omit<BillItem, 'billId'> & { uniqueId: string };
 
 export default function EditBillingPage() {
   const router = useRouter();
@@ -58,16 +57,18 @@ export default function EditBillingPage() {
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const billToEdit = useLiveQuery(() => db.bills.get(billId), [billId]);
   const billItemsToEdit = useLiveQuery(() => db.billItems.where('billId').equals(billId).toArray(), [billId]);
+  const [originalBillItems, setOriginalBillItems] = useState<BillItem[]>([]);
 
   const [openCombobox, setOpenCombobox] = useState<number | null>(null);
   
   const initialItem = useMemo((): BillItemWithUniqueId => ({
+    id: crypto.randomUUID(),
     name: '',
     hsnSac: '',
     qty: 1,
     unit: 'Pcs',
     price: 0,
-    discountPercentage: settings?.defaultDiscountPercentage ?? 0,
+    discountPercentage: 0,
     cgstPercentage: 0,
     sgstPercentage: 0,
     taxableAmount: 0,
@@ -76,7 +77,7 @@ export default function EditBillingPage() {
     lineTotal: 0,
     productId: '',
     uniqueId: crypto.randomUUID()
-  }), [settings]);
+  }), []);
 
   // Form state
   const [docType, setDocType] = useState('Estimate');
@@ -106,6 +107,7 @@ export default function EditBillingPage() {
         setRoundOff(billToEdit.roundOff || 0);
         setTerms(billToEdit.termsAndConditions || "1. Subject to Ahmedabad Jurisdiction.\n2. Our responsibility ceases as soon as the goods leave our premises.\n3. Goods once sold will not be taken back or exchanged.");
         setItems(billItemsToEdit.map(item => ({...item, uniqueId: crypto.randomUUID()})));
+        setOriginalBillItems(JSON.parse(JSON.stringify(billItemsToEdit)));
     }
   }, [billToEdit, billItemsToEdit]);
 
@@ -142,7 +144,6 @@ export default function EditBillingPage() {
 
   useEffect(() => {
     const newItems = calculateTotals(items);
-    // Basic deep comparison to prevent infinite loops
     if (JSON.stringify(newItems) !== JSON.stringify(items)) {
         setItems(newItems);
     }
@@ -150,8 +151,7 @@ export default function EditBillingPage() {
 
   const handleItemChange = (index: number, field: keyof BillItemWithUniqueId, value: any) => {
     const newItems = [...items];
-    const changedItem = { ...newItems[index], [field]: value };
-    newItems[index] = changedItem;
+    (newItems[index] as any)[field] = value;
     setItems(newItems);
   };
   
@@ -189,14 +189,12 @@ export default function EditBillingPage() {
     }
 
     try {
-        await db.transaction('rw', db.bills, db.billItems, async () => {
-            const finalItems = calculateTotals(items.filter(item => item.name)); // filter out empty rows
+        await db.transaction('rw', db.bills, db.billItems, db.products, async () => {
+            const finalItems = calculateTotals(items.filter(item => item.name));
             const finalSubTotal = finalItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
             const finalDiscount = finalItems.reduce((acc, item) => acc + (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
             const finalTotalTax = finalItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
             const finalGrandTotal = (finalSubTotal - finalDiscount) + finalTotalTax + roundOff;
-            const totalTaxable = finalItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
             
             const updatedBill: Bill = {
                 ...billToEdit,
@@ -214,15 +212,26 @@ export default function EditBillingPage() {
                 total: finalGrandTotal,
                 roundOff: roundOff,
                 termsAndConditions: terms,
-                taxRate: effectiveTaxRate,
             };
             await db.bills.put(updatedBill);
 
-            // First delete old items, then add new ones
+            // First, revert quantities for original items
+            for (const item of originalBillItems) {
+                if (item.productId) {
+                    await db.products.where({ id: item.productId }).modify(p => { p.quantity += item.qty });
+                }
+            }
+
+            // Then, deduct quantities for new/updated items
+            for (const item of finalItems) {
+                if (item.productId) {
+                    await db.products.where({ id: item.productId }).modify(p => { p.quantity -= item.qty });
+                }
+            }
+
             await db.billItems.where('billId').equals(billId).delete();
 
             const billItemsToAdd = finalItems.map(({uniqueId, ...item}) => ({
-                id: crypto.randomUUID(),
                 billId: billId,
                 ...item
             }));
@@ -427,4 +436,3 @@ export default function EditBillingPage() {
     </div>
   );
 }
-

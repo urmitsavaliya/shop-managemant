@@ -1,6 +1,6 @@
 
 import Dexie, { type Table } from 'dexie';
-import type { Shop, Product, Bill, BillItem, User, AppSettings } from './schemas';
+import type { Shop, Product, Bill, BillItem, User, AppSettings, Supplier, Purchase, PurchaseItem } from './schemas';
 
 export class ShopManagerDB extends Dexie {
   shops!: Table<Shop, string>;
@@ -9,16 +9,23 @@ export class ShopManagerDB extends Dexie {
   billItems!: Table<BillItem, string>;
   users!: Table<User, string>;
   settings!: Table<AppSettings, 'app'>;
+  suppliers!: Table<Supplier, string>;
+  purchases!: Table<Purchase, string>;
+  purchaseItems!: Table<PurchaseItem, string>;
+
 
   constructor() {
     super('shop_manager');
-    this.version(1).stores({
+    this.version(2).stores({
       shops: '++id, name',
-      products: '++id, shopId, name, category, hsnSac, barcode, quantity',
+      products: '++id, shopId, name, category, sku, barcode, quantity',
       bills: '++id, displayId, shopId, dateISO',
       billItems: '++id, billId, productId',
       users: '++id, email',
       settings: '&id',
+      suppliers: '++id, name',
+      purchases: '++id, shopId, supplierId, dateISO',
+      purchaseItems: '++id, purchaseId, productId'
     });
   }
 }
@@ -27,12 +34,12 @@ export const db = new ShopManagerDB();
 
 db.on('populate', async () => {
     // Seed initial data
-    await db.settings.add({
+    await db.settings.put({
         id: 'app',
         theme: 'system',
         currency: 'INR',
-        defaultDiscountPercentage: 0,
         lowStockThreshold: 10,
+        expiryWarningDays: 30,
         invoiceLogo: '',
         companyName: 'Your Company LLC',
         companyAddress: '123 Business Rd, Suite 100, Business City, 12345',
@@ -52,9 +59,14 @@ db.on('populate', async () => {
     });
 
     await db.products.bulkAdd([
-        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 499.00, quantity: 120, category: 'Accessories', hsnSac: '4202', barcode: '123456789012', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 249.00, quantity: 250, category: 'Apparel', hsnSac: '6109', barcode: '123456789013', gstPercentage: 5, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 1999.00, quantity: 5, category: 'Accessories', hsnSac: '9102', barcode: '123456789014', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 799.00, quantity: 80, category: 'Bags', hsnSac: '4202', barcode: '123456789015', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Leather Wallet", price: 499.00, quantity: 120, category: 'Accessories', hsnSac: '4202', sku: 'LW-001', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Classic T-Shirt", price: 249.00, quantity: 250, category: 'Apparel', hsnSac: '6109', sku: 'TS-BLK-M', gstPercentage: 5, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Stainless Steel Watch", price: 1999.00, quantity: 5, category: 'Accessories', hsnSac: '9102', sku: 'SW-01-SLV', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: crypto.randomUUID(), shopId, name: "Canvas Backpack", price: 799.00, quantity: 80, category: 'Bags', hsnSac: '4202', sku: 'BP-CNV-GRN', gstPercentage: 18, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
     ]);
+
+    await db.suppliers.bulkAdd([
+        { id: crypto.randomUUID(), name: 'Global Goods Inc.', contactName: 'John Supplier', phone: '555-001-0001', email: 'contact@globalgoods.com', address: '1 Supplier Ave, Commerce City'},
+        { id: crypto.randomUUID(), name: 'Fashion Forward', contactName: 'Diana Vreeland', phone: '555-002-0002', email: 'orders@fashionforward.com', address: '2 Style Street, Trendsville'},
+    ])
 });

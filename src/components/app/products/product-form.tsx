@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -19,6 +20,12 @@ import { ProductSchema, type Product } from "@/lib/schemas"
 import { useAppStore } from "@/store/app"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { CalendarIcon } from "lucide-react"
+import { Calendar } from "@/components/ui/calendar"
+import { cn } from "@/lib/utils"
+import { format } from "date-fns"
+
 
 interface ProductFormProps {
   product?: Product;
@@ -27,7 +34,7 @@ interface ProductFormProps {
 
 const categories = ["Grocery", "Electronics", "Clothes", "Accessories", "Home Goods", "Books", "Other"];
 
-const formSchema = ProductSchema.omit({ hsnSac: true, brand: true, barcode: true });
+const formSchema = ProductSchema.omit({ brand: true, barcode: true });
 
 export function ProductForm({ product, onClose }: ProductFormProps) {
   const { currentShopId } = useAppStore();
@@ -39,13 +46,16 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
         price: product.price ?? 0,
         quantity: product.quantity ?? 0,
         gstPercentage: product.gstPercentage ?? 0,
+        expiryDate: product.expiryDate ? new Date(product.expiryDate) : undefined,
     } : {
       name: "",
       price: 0,
       quantity: 0,
       category: "",
       sku: "",
+      hsnSac: "",
       gstPercentage: 0,
+      expiryDate: undefined,
     },
   })
 
@@ -61,6 +71,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
           ...values,
           shopId: currentShopId,
           updatedAt: new Date().toISOString(),
+          expiryDate: values.expiryDate ? new Date(values.expiryDate).toISOString() : undefined,
         });
         toast.success("Product updated", { description: "The product has been successfully updated." });
       } else {
@@ -70,6 +81,7 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
           shopId: currentShopId,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
+          expiryDate: values.expiryDate ? new Date(values.expiryDate).toISOString() : undefined,
         });
         toast.success("Product created", { description: "A new product has been successfully created." });
       }
@@ -161,18 +173,72 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
               )}
             />
         </div>
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+            control={form.control}
+            name="hsnSac"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>HSN/SAC Code</FormLabel>
+                <FormControl>
+                    <Input placeholder="e.g. 6109" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="gstPercentage"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>GST %</FormLabel>
+                <FormControl>
+                    <Input type="number" placeholder="18" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        </div>
         <FormField
-          control={form.control}
-          name="gstPercentage"
-          render={({ field }) => (
-              <FormItem>
-              <FormLabel>GST %</FormLabel>
-              <FormControl>
-                  <Input type="number" placeholder="18" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
-              </FormControl>
-              <FormMessage />
-              </FormItem>
-          )}
+            control={form.control}
+            name="expiryDate"
+            render={({ field }) => (
+                <FormItem className="flex flex-col">
+                    <FormLabel>Expiry Date (Optional)</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <FormControl>
+                            <Button
+                            variant={"outline"}
+                            className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                            )}
+                            >
+                            {field.value ? (
+                                format(new Date(field.value), "PPP")
+                            ) : (
+                                <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                        </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onSelect={field.onChange}
+                            disabled={(date) => date < new Date()}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                </FormItem>
+            )}
         />
 
 

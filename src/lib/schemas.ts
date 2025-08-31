@@ -18,10 +18,11 @@ export const ProductSchema = z.object({
   quantity: z.number().int("Quantity must be an integer"),
   category: z.string().min(1, "Category is required"),
   sku: z.string().optional(),
-  barcode: z.string().optional(),
   hsnSac: z.string().optional(),
   imageUrl: z.string().optional(),
   gstPercentage: z.number().min(0, "GST must be a positive number").optional(),
+  expiryDate: z.coerce.date().optional(),
+  supplierId: z.string().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });
@@ -29,7 +30,7 @@ export type Product = z.infer<typeof ProductSchema>;
 
 export const BillSchema = z.object({
   id: z.string().optional(),
-  displayId: z.string().optional(), // The human-readable ID like "2024-25/0001"
+  displayId: z.string().optional(),
   shopId: z.string(),
   customerName: z.string().optional(),
   customerPhone: z.string().optional(),
@@ -80,8 +81,8 @@ export const SettingsSchema = z.object({
   id: z.literal("app"),
   theme: z.enum(["light", "dark", "system"]),
   currency: z.string().default("USD"),
-  defaultDiscountPercentage: z.number().min(0).max(100).optional(),
   lowStockThreshold: z.number().int().min(0).default(10),
+  expiryWarningDays: z.number().int().min(0).default(30),
   invoiceLogo: z.string().optional(),
   companyName: z.string().optional(),
   companyAddress: z.string().optional(),
@@ -91,3 +92,40 @@ export const SettingsSchema = z.object({
   companyState: z.string().optional(),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;
+
+
+export const SupplierSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, "Supplier name is required"),
+  contactName: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email().optional(),
+  address: z.string().optional(),
+});
+
+export type Supplier = z.infer<typeof SupplierSchema>;
+
+
+export const PurchaseSchema = z.object({
+    id: z.string().optional(),
+    displayId: z.string().optional(),
+    shopId: z.string(),
+    supplierId: z.string().optional(),
+    dateISO: z.string(),
+    total: z.number(),
+    notes: z.string().optional(),
+});
+
+export type Purchase = z.infer<typeof PurchaseSchema>;
+
+export const PurchaseItemSchema = z.object({
+    id: z.string().optional(),
+    purchaseId: z.string(),
+    productId: z.string(),
+    name: z.string(),
+    qty: z.number().min(1, 'Quantity must be at least 1'),
+    price: z.number(),
+    lineTotal: z.number(),
+});
+
+export type PurchaseItem = z.infer<typeof PurchaseItemSchema>;
