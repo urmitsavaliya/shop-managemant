@@ -149,7 +149,7 @@ export default function BillingPage() {
   }, [items, calculateTotals]);
 
 
-  const handleItemChange = (index: number, field: keyof BillItem, value: any) => {
+  const handleItemChange = (index: number, field: keyof BillItemWithUniqueId, value: any) => {
     const updatedItems = [...items];
     updatedItems[index] = { ...updatedItems[index], [field]: value };
     setItems(updatedItems);
@@ -166,7 +166,6 @@ export default function BillingPage() {
       hsnSac: product.hsnSac || '',
       price: product.price,
       gstPercentage: product.gstPercentage ?? settings?.taxRate ?? 0,
-      discountPercentage: currentItem.discountPercentage // Keep existing discount or you could use a product default
     };
 
     if (index === items.length - 1) {
@@ -198,11 +197,11 @@ export default function BillingPage() {
 
     try {
         const billId = await db.transaction('rw', db.bills, db.billItems, async () => {
-            const calculatedItems = calculateTotals(items);
-            const finalSubTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const finalDiscount = calculatedItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
+            const calculatedItems = calculateTotals(items.filter(item => item.name)); // filter out empty rows
+            const finalSubTotal = calculatedItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
+            const finalDiscount = calculatedItems.reduce((acc, item) => acc + (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
             const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
-            const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
+            const finalGrandTotal = (finalSubTotal - finalDiscount) + finalTotalTax + roundOff;
             const totalTaxable = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
             const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
             
@@ -219,7 +218,7 @@ export default function BillingPage() {
                 customerGstin: customerGstin,
                 customerState: customerState,
                 dateISO: docDate.toISOString(),
-                subtotal: finalSubTotal + finalDiscount,
+                subtotal: finalSubTotal,
                 discount: finalDiscount,
                 tax: finalTotalTax,
                 total: finalGrandTotal,
@@ -229,9 +228,9 @@ export default function BillingPage() {
             };
             await db.bills.add(newBill as any);
 
-            const billItemsToAdd = calculatedItems.filter(item => item.name).map(({uniqueId, ...item}) => ({
+            const billItemsToAdd = calculatedItems.map(({uniqueId, ...item}) => ({
                 id: crypto.randomUUID(),
-                billId: newBill.id,
+                billId: newBillId,
                 ...item
             }));
             await db.billItems.bulkAdd(billItemsToAdd);

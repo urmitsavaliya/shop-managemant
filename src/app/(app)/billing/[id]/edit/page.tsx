@@ -145,7 +145,7 @@ export default function EditBillingPage() {
     }
   }, [items, calculateTotals]);
 
-  const handleItemChange = (index: number, field: keyof BillItem, value: any) => {
+  const handleItemChange = (index: number, field: keyof BillItemWithUniqueId, value: any) => {
     const updatedItems = [...items];
     updatedItems[index] = { ...updatedItems[index], [field]: value };
     setItems(updatedItems);
@@ -185,11 +185,11 @@ export default function EditBillingPage() {
 
     try {
         await db.transaction('rw', db.bills, db.billItems, async () => {
-            const finalItems = calculateTotals(items);
-            const finalSubTotal = finalItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const finalDiscount = finalItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
+            const finalItems = calculateTotals(items.filter(item => item.name)); // filter out empty rows
+            const finalSubTotal = finalItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
+            const finalDiscount = finalItems.reduce((acc, item) => acc + (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
             const finalTotalTax = finalItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
-            const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
+            const finalGrandTotal = (finalSubTotal - finalDiscount) + finalTotalTax + roundOff;
             const totalTaxable = finalItems.reduce((acc, item) => acc + item.taxableAmount, 0);
             const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
             
@@ -203,7 +203,7 @@ export default function EditBillingPage() {
                 customerGstin: customerGstin,
                 customerState: customerState,
                 dateISO: docDate.toISOString(),
-                subtotal: finalSubTotal + finalDiscount,
+                subtotal: finalSubTotal,
                 discount: finalDiscount,
                 tax: finalTotalTax,
                 total: finalGrandTotal,
@@ -216,7 +216,7 @@ export default function EditBillingPage() {
             // First delete old items, then add new ones
             await db.billItems.where('billId').equals(billId).delete();
 
-            const billItemsToAdd = finalItems.filter(item => item.name).map(({uniqueId, ...item}) => ({
+            const billItemsToAdd = finalItems.map(({uniqueId, ...item}) => ({
                 id: crypto.randomUUID(),
                 billId: billId,
                 ...item
@@ -420,3 +420,5 @@ export default function EditBillingPage() {
     </div>
   );
 }
+
+    
