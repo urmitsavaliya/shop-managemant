@@ -2,7 +2,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from 'react';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -14,7 +14,6 @@ interface BarcodeScannerProps {
 export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const { toast } = useToast();
   
   // --- This is a simulation since we cannot add a real barcode scanning library ---
   const [simulatedBarcode, setSimulatedBarcode] = useState("");
@@ -22,9 +21,7 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
     if (simulatedBarcode) {
         onScan(simulatedBarcode);
     } else {
-        toast({
-            variant: "destructive",
-            title: "No Barcode Entered",
+        toast.error("No Barcode Entered", {
             description: "Please enter a barcode value to simulate scanning.",
         })
     }
@@ -43,6 +40,9 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
+        toast.error('Camera Access Denied', {
+            description: 'Please enable camera permissions in your browser settings to use this feature.'
+        })
       }
     };
 
@@ -102,3 +102,5 @@ export function BarcodeScanner({ onScan }: BarcodeScannerProps) {
     </div>
   );
 }
+
+    
