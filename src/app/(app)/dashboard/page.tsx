@@ -22,7 +22,7 @@ import {
   PieChart as PieIcon,
   Archive
 } from "lucide-react"
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 import { formatCurrency } from "@/lib/utils";
 
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
@@ -173,20 +173,27 @@ export default function DashboardPage() {
             <CardContent>
             <div className="h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={dailySalesData}>
+                <AreaChart data={dailySalesData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                    <defs>
+                        <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
+                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                        </linearGradient>
+                    </defs>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="name" />
                     <YAxis tickFormatter={(value) => formatCurrency(value as number, currency, true)} />
                     <Tooltip
-                    contentStyle={{
-                        backgroundColor: 'hsl(var(--background))',
-                        borderColor: 'hsl(var(--border))'
-                    }}
-                    formatter={(value) => formatCurrency(value as number, currency)}
+                        contentStyle={{
+                            backgroundColor: 'hsl(var(--background))',
+                            borderColor: 'hsl(var(--border))',
+                            borderRadius: 'var(--radius)'
+                        }}
+                        formatter={(value) => [formatCurrency(value as number, currency), 'Sales']}
                     />
                     <Legend />
-                    <Line dataKey="sales" fill="hsl(var(--primary))" stroke="hsl(var(--primary))" activeDot={{ r: 8 }} />
-                </LineChart>
+                    <Area type="monotone" dataKey="sales" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorSales)" />
+                </AreaChart>
                 </ResponsiveContainer>
             </div>
             </CardContent>
@@ -205,7 +212,7 @@ export default function DashboardPage() {
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                     </Pie>
-                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }} formatter={(value) => formatCurrency(value as number, currency)} />
+                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))', borderRadius: 'var(--radius)' }} formatter={(value) => formatCurrency(value as number, currency)} />
                     <Legend />
                     </PieChart>
                 </ResponsiveContainer>
