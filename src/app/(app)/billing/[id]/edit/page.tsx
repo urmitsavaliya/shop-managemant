@@ -92,6 +92,7 @@ export default function EditBillingPage() {
 
   useEffect(() => {
     if (billToEdit && billItemsToEdit) {
+        setDocType(billToEdit.displayId?.startsWith('EST') ? 'Estimate' : 'Invoice'); // Simple logic, can be improved
         setDocNo(billToEdit.displayId || '');
         setDocDate(new Date(billToEdit.dateISO));
         setCustomerName(billToEdit.customerName || '');
@@ -115,40 +116,28 @@ export default function EditBillingPage() {
     state: settings?.companyState || "Your State"
   }), [settings]);
 
-  const calculateTotals = useCallback((currentItems: typeof items) => {
-    return currentItems.map(item => {
-      const taxableAmount = (item.qty * item.price) * (1 - (item.discountPercentage || 0) / 100);
-      const gstRate = item.gstPercentage || 0;
-      const cgstAmount = taxableAmount * (gstRate / 2 / 100);
-      const sgstAmount = taxableAmount * (gstRate / 2 / 100);
-      const lineTotal = taxableAmount + cgstAmount + sgstAmount;
-      return { ...item, taxableAmount, cgstAmount, sgstAmount, lineTotal };
-    });
-  }, []);
+  const calculateItemTotals = (item: BillItemWithUniqueId): BillItemWithUniqueId => {
+    const taxableAmount = (item.qty * item.price) * (1 - (item.discountPercentage || 0) / 100);
+    const gstRate = item.gstPercentage || 0;
+    const cgstAmount = taxableAmount * (gstRate / 2 / 100);
+    const sgstAmount = taxableAmount * (gstRate / 2 / 100);
+    const lineTotal = taxableAmount + cgstAmount + sgstAmount;
+    return { ...item, taxableAmount, cgstAmount, sgstAmount, lineTotal };
+  };
 
   const { subTotal, totalTax, grandTotal, amountInWords } = useMemo(() => {
-    const calculatedItems = calculateTotals(items);
-    const subTotalVal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-    const totalTaxVal = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
+    const subTotalVal = items.reduce((acc, item) => acc + item.taxableAmount, 0);
+    const totalTaxVal = items.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
     const grandTotalVal = subTotalVal + totalTaxVal + roundOff;
     const amountInWordsVal = numberToWords(Math.round(grandTotalVal));
 
     return { subTotal: subTotalVal, totalTax: totalTaxVal, grandTotal: grandTotalVal, amountInWords: amountInWordsVal };
-  }, [items, roundOff, calculateTotals]);
-
-  useEffect(() => {
-      const newItems = calculateTotals(items);
-      if (JSON.stringify(newItems) !== JSON.stringify(items)) {
-          setItems(newItems);
-      }
-  }, [items, calculateTotals]);
-
+  }, [items, roundOff]);
 
   const handleItemChange = (index: number, field: keyof BillItem, value: any) => {
     const updatedItems = [...items];
-    const item = { ...updatedItems[index], [field]: value };
-    
-    updatedItems[index] = item;
+    const changedItem = { ...updatedItems[index], [field]: value };
+    updatedItems[index] = calculateItemTotals(changedItem);
     setItems(updatedItems);
   };
   
@@ -156,7 +145,7 @@ export default function EditBillingPage() {
     const updatedItems = [...items];
     const currentItem = updatedItems[index];
 
-    updatedItems[index] = {
+    const newItem = {
       ...currentItem,
       productId: product.id!,
       name: product.name,
@@ -164,6 +153,7 @@ export default function EditBillingPage() {
       price: product.price,
       gstPercentage: product.gstPercentage || settings?.taxRate || 0,
     };
+    updatedItems[index] = calculateItemTotals(newItem);
     setItems(updatedItems);
     setOpenCombobox(null);
   }
@@ -178,19 +168,19 @@ export default function EditBillingPage() {
   };
 
   const handleUpdateBill = async () => {
-    if (!currentShopId || !billToEdit || items.length === 0 || !items[0].name || !docDate) {
+    if (!currentShopId || !billToEdit || items.length === 0 || !items.some(i => i.name) || !docDate) {
         toast.error("Cannot save empty bill or bill with empty items.");
         return;
     }
 
     try {
         await db.transaction('rw', db.bills, db.billItems, async () => {
-            const calculatedItems = calculateTotals(items);
-            const finalSubTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const finalDiscount = calculatedItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage || 0) / 100, 0);
-            const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
+            const finalItems = items.map(calculateItemTotals);
+            const finalSubTotal = finalItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+            const finalDiscount = finalItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage || 0) / 100, 0);
+            const finalTotalTax = finalItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
             const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
-            const totalTaxable = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+            const totalTaxable = finalItems.reduce((acc, item) => acc + item.taxableAmount, 0);
             const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
             
             const updatedBill: Bill = {
@@ -216,7 +206,7 @@ export default function EditBillingPage() {
             // First delete old items, then add new ones
             await db.billItems.where('billId').equals(billId).delete();
 
-            const billItemsToAdd = calculatedItems.filter(item => item.name).map(item => ({
+            const billItemsToAdd = finalItems.filter(item => item.name).map(({uniqueId, ...item}) => ({
                 id: crypto.randomUUID(),
                 billId: billId,
                 ...item
@@ -398,7 +388,7 @@ export default function EditBillingPage() {
         <CardFooter>
             <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button className="w-full md:w-auto ml-auto" disabled={items.length === 0 || !items[0].name}>
+                  <Button className="w-full md:w-auto ml-auto" disabled={items.length === 0 || !items.some(i => i.name)}>
                     <Save className="mr-2 h-4 w-4" /> Save Changes
                   </Button>
                 </AlertDialogTrigger>
