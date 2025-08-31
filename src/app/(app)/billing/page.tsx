@@ -119,7 +119,7 @@ export default function BillingPage() {
     generateDocNumber();
   }, [generateDocNumber]);
 
-  const calculateTotals = useCallback((currentItems: typeof items) => {
+  const calculateTotals = useCallback((currentItems: BillItemWithUniqueId[]): BillItemWithUniqueId[] => {
     return currentItems.map(item => {
       const taxableAmount = (item.qty * item.price) * (1 - (item.discountPercentage ?? 0) / 100);
       const gstRate = item.gstPercentage ?? 0;
@@ -151,9 +151,7 @@ export default function BillingPage() {
 
   const handleItemChange = (index: number, field: keyof BillItem, value: any) => {
     const updatedItems = [...items];
-    const item = { ...updatedItems[index], [field]: value };
-    
-    updatedItems[index] = item;
+    updatedItems[index] = { ...updatedItems[index], [field]: value };
     setItems(updatedItems);
   };
   
@@ -231,7 +229,7 @@ export default function BillingPage() {
             };
             await db.bills.add(newBill as any);
 
-            const billItemsToAdd = calculatedItems.filter(item => item.name).map(item => ({
+            const billItemsToAdd = calculatedItems.filter(item => item.name).map(({uniqueId, ...item}) => ({
                 id: crypto.randomUUID(),
                 billId: newBill.id,
                 ...item
@@ -355,7 +353,7 @@ export default function BillingPage() {
                       </Popover>
                     </TableCell>
                     <TableCell><Input value={item.hsnSac} onChange={e => handleItemChange(index, 'hsnSac', e.target.value)} /></TableCell>
-                    <TableCell><Input type="number" value={item.qty} onChange={e => handleItemChange(index, 'qty', parseFloat(e.target.value) ?? 0)} className="w-16" /></TableCell>
+                    <TableCell><Input type="number" value={item.qty} onChange={e => handleItemChange(index, 'qty', parseFloat(e.target.value) || 0)} className="w-16" /></TableCell>
                     <TableCell>
                          <Select value={item.unit} onValueChange={val => handleItemChange(index, 'unit', val)}>
                             <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
@@ -364,9 +362,9 @@ export default function BillingPage() {
                             </SelectContent>
                         </Select>
                     </TableCell>
-                    <TableCell><Input type="number" value={item.price} onChange={e => handleItemChange(index, 'price', parseFloat(e.target.value) ?? 0)} className="w-24" /></TableCell>
-                    <TableCell><Input type="number" value={item.discountPercentage} onChange={e => handleItemChange(index, 'discountPercentage', parseFloat(e.target.value) ?? 0)} className="w-20" /></TableCell>
-                    <TableCell><Input type="number" value={item.gstPercentage} onChange={e => handleItemChange(index, 'gstPercentage', parseFloat(e.target.value) ?? 0)} className="w-20" /></TableCell>
+                    <TableCell><Input type="number" value={item.price} onChange={e => handleItemChange(index, 'price', parseFloat(e.target.value) || 0)} className="w-24" /></TableCell>
+                    <TableCell><Input type="number" value={item.discountPercentage} onChange={e => handleItemChange(index, 'discountPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
+                    <TableCell><Input type="number" value={item.gstPercentage} onChange={e => handleItemChange(index, 'gstPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
                     <TableCell>{formatCurrency(item.taxableAmount)}</TableCell>
                     <TableCell>{formatCurrency(item.cgstAmount)}</TableCell>
                     <TableCell>{formatCurrency(item.sgstAmount)}</TableCell>
@@ -393,7 +391,7 @@ export default function BillingPage() {
                 <div className="flex justify-between items-center"><span className="text-muted-foreground">Total Tax</span> <strong>{formatIndianCurrency(totalTax)}</strong></div>
                 <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Round Off</span> 
-                    <Input type="number" value={roundOff} onChange={e => setRoundOff(parseFloat(e.target.value) ?? 0)} className="w-24 h-8 text-right" />
+                    <Input type="number" value={roundOff} onChange={e => setRoundOff(parseFloat(e.target.value) || 0)} className="w-24 h-8 text-right" />
                 </div>
                 <hr />
                 <div className="flex justify-between items-center text-lg"><span className="font-bold">Grand Total</span> <strong className="font-bold">{formatIndianCurrency(grandTotal)}</strong></div>
