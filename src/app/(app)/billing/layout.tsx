@@ -17,11 +17,20 @@ export default function BillingLayout({
     router.push(`/billing${value}`)
   }
   
-  const activeTab = pathname.endsWith('/list') ? '/list' : ''
+  // This logic determines the active tab. It considers /billing, /billing/list, and /billing/[id]/edit
+  const getActiveTab = () => {
+    if (pathname === '/billing' || pathname.includes('/edit')) {
+      return '';
+    }
+    if (pathname.startsWith('/billing/list') || pathname.match(/^\/billing\/\w+$/)) {
+      return '/list';
+    }
+    return '';
+  }
 
   return (
     <div className="space-y-4">
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+      <Tabs value={getActiveTab()} onValueChange={handleTabChange} className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-2">
           <TabsTrigger value="">Create Bill</TabsTrigger>
           <TabsTrigger value="/list">All Bills</TabsTrigger>

@@ -26,7 +26,26 @@ import { Input } from "@/components/ui/input"
 import { formatCurrency } from "@/lib/utils"
 import { format } from "date-fns"
 import Link from "next/link"
-import { Eye, Search } from "lucide-react"
+import { Eye, Search, MoreHorizontal, Edit, Trash2 } from "lucide-react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { toast } from "sonner"
 
 const BILLS_PER_PAGE = 15;
 
@@ -70,6 +89,19 @@ export default function BillListPage() {
     setCurrentPage((prev) => Math.min(totalPages, prev + 1));
   };
 
+  const handleDeleteBill = async (billId: string) => {
+    try {
+        await db.transaction('rw', db.bills, db.billItems, async () => {
+            await db.billItems.where('billId').equals(billId).delete();
+            await db.bills.delete(billId);
+        });
+        toast.success("Bill deleted successfully.");
+    } catch(error) {
+        console.error("Failed to delete bill:", error);
+        toast.error("Failed to delete bill.");
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -108,7 +140,7 @@ export default function BillListPage() {
               <TableHead>Customer</TableHead>
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -118,13 +150,49 @@ export default function BillListPage() {
                 <TableCell>{bill.customerName || 'N/A'}</TableCell>
                 <TableCell>{format(new Date(bill.dateISO), 'dd-MM-yyyy')}</TableCell>
                 <TableCell className="text-right">{formatCurrency(bill.total, currency)}</TableCell>
-                <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" asChild>
-                        <Link href={`/billing/${bill.id}`}>
-                            <Eye className="h-4 w-4" />
-                            <span className="sr-only">View Bill</span>
-                        </Link>
-                    </Button>
+                <TableCell className="text-center">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button aria-haspopup="true" size="icon" variant="ghost">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem asChild>
+                            <Link href={`/billing/${bill.id}`}>
+                                <Eye className="mr-2 h-4 w-4" /> View
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href={`/billing/${bill.id}/edit`}>
+                                <Edit className="mr-2 h-4 w-4" /> Edit
+                            </Link>
+                          </DropdownMenuItem>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" /> 
+                                    <span>Delete</span>
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the bill
+                                    and all its associated data.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteBill(bill.id!)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                 </TableCell>
               </TableRow>
             ))}
