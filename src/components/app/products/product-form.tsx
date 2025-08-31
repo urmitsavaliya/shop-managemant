@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -25,13 +26,15 @@ interface ProductFormProps {
   onClose: () => void;
 }
 
-const categories = ["Apparel", "Accessories", "Electronics", "Home Goods", "Books", "Other"];
+const categories = ["Grocery", "Electronics", "Clothes", "Accessories", "Home Goods", "Books", "Other"];
+
+const formSchema = ProductSchema.omit({ hsnSac: true, brand: true });
 
 export function ProductForm({ product, onClose }: ProductFormProps) {
   const { currentShopId } = useAppStore();
 
-  const form = useForm<z.infer<typeof ProductSchema>>({
-    resolver: zodResolver(ProductSchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: product ? {
         ...product,
         price: product.price ?? 0,
@@ -42,14 +45,12 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
       price: 0,
       quantity: 0,
       category: "",
-      brand: "",
-      hsnSac: "",
-      barcode: "",
+      sku: "",
       gstPercentage: 0,
     },
   })
 
-  async function onSubmit(values: z.infer<typeof ProductSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!currentShopId) {
         toast.error("Error", { description: "No shop selected." });
         return;
@@ -149,44 +150,16 @@ export function ProductForm({ product, onClose }: ProductFormProps) {
             />
              <FormField
               control={form.control}
-              name="brand"
+              name="sku"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Sub-Category / Brand</FormLabel>
+                  <FormLabel>SKU Code</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Nike" {...field} />
+                    <Input placeholder="e.g. TSHIRT-BLK-L" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
-            />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-            <FormField
-            control={form.control}
-            name="hsnSac"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>HSN / SAC</FormLabel>
-                <FormControl>
-                    <Input placeholder="e.g. 610910" {...field} />
-                </FormControl>
-                <FormMessage />
-                </FormItem>
-            )}
-            />
-            <FormField
-            control={form.control}
-            name="barcode"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Barcode</FormLabel>
-                <FormControl>
-                    <Input placeholder="123456789012" {...field} />
-                </FormControl>
-                <FormMessage />
-                </FormItem>
-            )}
             />
         </div>
         <FormField

@@ -82,8 +82,7 @@ export default function ProductsPage() {
     const filteredCollection = searchTerm 
       ? collection.filter(product => 
           product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          product.hsnSac?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          product.barcode?.includes(searchTerm)
+          product.sku?.toLowerCase().includes(searchTerm.toLowerCase())
         )
       : collection;
       
@@ -142,10 +141,10 @@ export default function ProductsPage() {
     const dataForCsv = productsToExport.map(p => ({
         Name: p.name,
         Category: p.category,
-        Brand: p.brand,
-        HSN_SAC: p.hsnSac,
         Price: p.price,
         Quantity: p.quantity,
+        'GST %': p.gstPercentage,
+        'SKU Code': p.sku
     }));
     
     const csv = Papa.unparse(dataForCsv);
@@ -196,7 +195,7 @@ export default function ProductsPage() {
                   <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                   <Input
                     type="search"
-                    placeholder="Search by Name, HSN, or Barcode..."
+                    placeholder="Search by Name or SKU..."
                     className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/2"
                     value={searchTerm}
                     onChange={(e) => {
@@ -239,7 +238,6 @@ export default function ProductsPage() {
                   </TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Category</TableHead>
-                  <TableHead>Brand</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Stock</TableHead>
                   <TableHead>
@@ -262,7 +260,6 @@ export default function ProductsPage() {
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>{product.category}</TableCell>
-                    <TableCell>{product.brand}</TableCell>
                     <TableCell>{formatCurrency(product.price, currency)}</TableCell>
                     <TableCell>
                       {product.quantity <= lowStockThreshold ? (
@@ -286,9 +283,9 @@ export default function ProductsPage() {
                           </DropdownMenuItem>
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                    <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
-                                    <span className="text-destructive">Delete</span>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" /> 
+                                    <span>Delete</span>
                                 </DropdownMenuItem>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
@@ -361,5 +358,3 @@ export default function ProductsPage() {
     </>
   )
 }
-
-    

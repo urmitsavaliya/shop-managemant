@@ -16,12 +16,10 @@ export const ProductSchema = z.object({
   name: z.string().min(1, "Product name is required"),
   price: z.number().min(0, "Price must be a positive number"),
   quantity: z.number().int("Quantity must be an integer"),
-  category: z.string().optional(),
-  brand: z.string().optional(),
-  hsnSac: z.string().optional(),
-  barcode: z.string().optional(),
+  category: z.string().min(1, "Category is required"),
+  sku: z.string().optional(),
   imageUrl: z.string().optional(),
-  gstPercentage: z.number().optional(),
+  gstPercentage: z.number().min(0, "GST must be a positive number").optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });
@@ -92,5 +90,3 @@ export const SettingsSchema = z.object({
   companyState: z.string().optional(),
 });
 export type AppSettings = z.infer<typeof SettingsSchema>;
-
-    
