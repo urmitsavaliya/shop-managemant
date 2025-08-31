@@ -66,8 +66,8 @@ export default function EditBillingPage() {
     qty: 1,
     unit: 'Pcs',
     price: 0,
-    discountPercentage: settings?.defaultDiscountPercentage || 0,
-    gstPercentage: settings?.taxRate || 0,
+    discountPercentage: settings?.defaultDiscountPercentage ?? 0,
+    gstPercentage: settings?.taxRate ?? 0,
     taxableAmount: 0,
     cgstAmount: 0,
     sgstAmount: 0,
@@ -117,8 +117,8 @@ export default function EditBillingPage() {
   }), [settings]);
 
   const calculateItemTotals = (item: BillItemWithUniqueId): BillItemWithUniqueId => {
-    const taxableAmount = (item.qty * item.price) * (1 - (item.discountPercentage || 0) / 100);
-    const gstRate = item.gstPercentage || 0;
+    const taxableAmount = (item.qty * item.price) * (1 - (item.discountPercentage ?? 0) / 100);
+    const gstRate = item.gstPercentage ?? 0;
     const cgstAmount = taxableAmount * (gstRate / 2 / 100);
     const sgstAmount = taxableAmount * (gstRate / 2 / 100);
     const lineTotal = taxableAmount + cgstAmount + sgstAmount;
@@ -151,7 +151,7 @@ export default function EditBillingPage() {
       name: product.name,
       hsnSac: product.hsnSac || '',
       price: product.price,
-      gstPercentage: product.gstPercentage || settings?.taxRate || 0,
+      gstPercentage: product.gstPercentage ?? settings?.taxRate ?? 0,
     };
     updatedItems[index] = calculateItemTotals(newItem);
     setItems(updatedItems);
@@ -177,7 +177,7 @@ export default function EditBillingPage() {
         await db.transaction('rw', db.bills, db.billItems, async () => {
             const finalItems = items.map(calculateItemTotals);
             const finalSubTotal = finalItems.reduce((acc, item) => acc + item.taxableAmount, 0);
-            const finalDiscount = finalItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage || 0) / 100, 0);
+            const finalDiscount = finalItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
             const finalTotalTax = finalItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
             const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
             const totalTaxable = finalItems.reduce((acc, item) => acc + item.taxableAmount, 0);
@@ -338,7 +338,7 @@ export default function EditBillingPage() {
                       </Popover>
                     </TableCell>
                     <TableCell><Input value={item.hsnSac} onChange={e => handleItemChange(index, 'hsnSac', e.target.value)} /></TableCell>
-                    <TableCell><Input type="number" value={item.qty} onChange={e => handleItemChange(index, 'qty', parseFloat(e.target.value) || 0)} className="w-16" /></TableCell>
+                    <TableCell><Input type="number" value={item.qty} onChange={e => handleItemChange(index, 'qty', parseFloat(e.target.value) ?? 0)} className="w-16" /></TableCell>
                     <TableCell>
                          <Select value={item.unit} onValueChange={val => handleItemChange(index, 'unit', val)}>
                             <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
@@ -347,9 +347,9 @@ export default function EditBillingPage() {
                             </SelectContent>
                         </Select>
                     </TableCell>
-                    <TableCell><Input type="number" value={item.price} onChange={e => handleItemChange(index, 'price', parseFloat(e.target.value) || 0)} className="w-24" /></TableCell>
-                    <TableCell><Input type="number" value={item.discountPercentage} onChange={e => handleItemChange(index, 'discountPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
-                    <TableCell><Input type="number" value={item.gstPercentage} onChange={e => handleItemChange(index, 'gstPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
+                    <TableCell><Input type="number" value={item.price} onChange={e => handleItemChange(index, 'price', parseFloat(e.target.value) ?? 0)} className="w-24" /></TableCell>
+                    <TableCell><Input type="number" value={item.discountPercentage} onChange={e => handleItemChange(index, 'discountPercentage', parseFloat(e.target.value) ?? 0)} className="w-20" /></TableCell>
+                    <TableCell><Input type="number" value={item.gstPercentage} onChange={e => handleItemChange(index, 'gstPercentage', parseFloat(e.target.value) ?? 0)} className="w-20" /></TableCell>
                     <TableCell>{formatCurrency(item.taxableAmount)}</TableCell>
                     <TableCell>{formatCurrency(item.cgstAmount)}</TableCell>
                     <TableCell>{formatCurrency(item.sgstAmount)}</TableCell>
@@ -376,7 +376,7 @@ export default function EditBillingPage() {
                 <div className="flex justify-between items-center"><span className="text-muted-foreground">Total Tax</span> <strong>{formatIndianCurrency(totalTax)}</strong></div>
                 <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Round Off</span> 
-                    <Input type="number" value={roundOff} onChange={e => setRoundOff(parseFloat(e.target.value) || 0)} className="w-24 h-8 text-right" />
+                    <Input type="number" value={roundOff} onChange={e => setRoundOff(parseFloat(e.target.value) ?? 0)} className="w-24 h-8 text-right" />
                 </div>
                 <hr />
                 <div className="flex justify-between items-center text-lg"><span className="font-bold">Grand Total</span> <strong className="font-bold">{formatIndianCurrency(grandTotal)}</strong></div>
