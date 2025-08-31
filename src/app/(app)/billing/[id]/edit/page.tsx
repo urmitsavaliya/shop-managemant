@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -146,9 +147,10 @@ export default function EditBillingPage() {
   }, [items, calculateTotals]);
 
   const handleItemChange = (index: number, field: keyof BillItemWithUniqueId, value: any) => {
-    const updatedItems = [...items];
-    updatedItems[index] = { ...updatedItems[index], [field]: value };
-    setItems(updatedItems);
+    const newItems = [...items];
+    const changedItem = { ...newItems[index], [field]: value };
+    newItems[index] = changedItem;
+    setItems(newItems);
   };
   
   const handleProductSelect = (index: number, product: Product) => {
