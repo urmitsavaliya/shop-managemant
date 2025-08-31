@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -62,7 +63,8 @@ export default function BillingPage() {
     unit: 'Pcs',
     price: 0,
     discountPercentage: settings?.defaultDiscountPercentage ?? 0,
-    gstPercentage: 0,
+    cgstPercentage: 0,
+    sgstPercentage: 0,
     taxableAmount: 0,
     cgstAmount: 0,
     sgstAmount: 0,
@@ -122,9 +124,10 @@ export default function BillingPage() {
   const calculateTotals = useCallback((currentItems: BillItemWithUniqueId[]): BillItemWithUniqueId[] => {
     return currentItems.map(item => {
       const taxableAmount = (item.qty * item.price) * (1 - (item.discountPercentage ?? 0) / 100);
-      const gstRate = item.gstPercentage ?? 0;
-      const cgstAmount = taxableAmount * (gstRate / 2 / 100);
-      const sgstAmount = taxableAmount * (gstRate / 2 / 100);
+      const cgstRate = item.cgstPercentage ?? 0;
+      const sgstRate = item.sgstPercentage ?? 0;
+      const cgstAmount = taxableAmount * (cgstRate / 100);
+      const sgstAmount = taxableAmount * (sgstRate / 100);
       const lineTotal = taxableAmount + cgstAmount + sgstAmount;
       return { ...item, taxableAmount, cgstAmount, sgstAmount, lineTotal };
     });
@@ -149,7 +152,8 @@ export default function BillingPage() {
   }, [items, calculateTotals]);
 
 
-  const handleItemChange = (index: number, field: keyof BillItemWithUniqueId, value: any) => {
+  const handleItemChange = (index: number, field: keyof BillItem, value: any) => {
+    const updatedItems = [...items];
     const newItems = [...items];
     const changedItem = { ...newItems[index], [field]: value };
     newItems[index] = changedItem;
@@ -166,7 +170,9 @@ export default function BillingPage() {
       name: product.name,
       hsnSac: product.hsnSac || '',
       price: product.price,
-      gstPercentage: product.gstPercentage ?? 0,
+      cgstPercentage: (product.gstPercentage ?? 0) / 2,
+      sgstPercentage: (product.gstPercentage ?? 0) / 2,
+      discountPercentage: currentItem.discountPercentage
     };
 
     if (index === items.length - 1) {
@@ -198,11 +204,11 @@ export default function BillingPage() {
 
     try {
         const billId = await db.transaction('rw', db.bills, db.billItems, async () => {
-            const calculatedItems = calculateTotals(items.filter(item => item.name)); // filter out empty rows
-            const finalSubTotal = calculatedItems.reduce((acc, item) => acc + (item.qty * item.price), 0);
-            const finalDiscount = calculatedItems.reduce((acc, item) => acc + (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
+            const calculatedItems = calculateTotals(items);
+            const finalSubTotal = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
+            const finalDiscount = calculatedItems.reduce((acc, item) => (item.qty * item.price) * (item.discountPercentage ?? 0) / 100, 0);
             const finalTotalTax = calculatedItems.reduce((acc, item) => acc + item.cgstAmount + item.sgstAmount, 0);
-            const finalGrandTotal = (finalSubTotal - finalDiscount) + finalTotalTax + roundOff;
+            const finalGrandTotal = finalSubTotal + finalTotalTax + roundOff;
             const totalTaxable = calculatedItems.reduce((acc, item) => acc + item.taxableAmount, 0);
             const effectiveTaxRate = totalTaxable > 0 ? (finalTotalTax / totalTaxable) * 100 : 0;
             
@@ -219,7 +225,7 @@ export default function BillingPage() {
                 customerGstin: customerGstin,
                 customerState: customerState,
                 dateISO: docDate.toISOString(),
-                subtotal: finalSubTotal,
+                subtotal: finalSubTotal + finalDiscount,
                 discount: finalDiscount,
                 tax: finalTotalTax,
                 total: finalGrandTotal,
@@ -229,12 +235,12 @@ export default function BillingPage() {
             };
             await db.bills.add(newBill as any);
 
-            const billItemsToAdd = calculatedItems.map(({uniqueId, ...item}) => ({
+            const billItemsToAdd = calculatedItems.filter(item => item.name).map(({uniqueId, ...item}) => ({
                 id: crypto.randomUUID(),
-                billId: newBillId,
+                billId: newBill.id,
                 ...item
             }));
-            await db.billItems.bulkAdd(billItemsToAdd);
+            await db.billItems.bulkAdd(billItemsToAdd as any);
 
             return newBill.id;
         });
@@ -306,10 +312,11 @@ export default function BillingPage() {
                   <TableHead>Unit</TableHead>
                   <TableHead>Unit Price</TableHead>
                   <TableHead>Discount %</TableHead>
-                  <TableHead>GST %</TableHead>
                   <TableHead>Taxable</TableHead>
-                  <TableHead>CGST</TableHead>
-                  <TableHead>SGST</TableHead>
+                  <TableHead>CGST %</TableHead>
+                  <TableHead>CGST Amt</TableHead>
+                  <TableHead>SGST %</TableHead>
+                  <TableHead>SGST Amt</TableHead>
                   <TableHead>Total</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
@@ -352,7 +359,7 @@ export default function BillingPage() {
                         </PopoverContent>
                       </Popover>
                     </TableCell>
-                    <TableCell><Input value={item.hsnSac} onChange={e => handleItemChange(index, 'hsnSac', e.target.value)} /></TableCell>
+                    <TableCell><Input value={item.hsnSac} onChange={e => handleItemChange(index, 'hsnSac', e.target.value)} className="w-24" /></TableCell>
                     <TableCell><Input type="number" value={item.qty} onChange={e => handleItemChange(index, 'qty', parseFloat(e.target.value) || 0)} className="w-16" /></TableCell>
                     <TableCell>
                          <Select value={item.unit} onValueChange={val => handleItemChange(index, 'unit', val)}>
@@ -364,9 +371,10 @@ export default function BillingPage() {
                     </TableCell>
                     <TableCell><Input type="number" value={item.price} onChange={e => handleItemChange(index, 'price', parseFloat(e.target.value) || 0)} className="w-24" /></TableCell>
                     <TableCell><Input type="number" value={item.discountPercentage} onChange={e => handleItemChange(index, 'discountPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
-                    <TableCell><Input type="number" value={item.gstPercentage} onChange={e => handleItemChange(index, 'gstPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
                     <TableCell>{formatCurrency(item.taxableAmount)}</TableCell>
+                    <TableCell><Input type="number" value={item.cgstPercentage} onChange={e => handleItemChange(index, 'cgstPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
                     <TableCell>{formatCurrency(item.cgstAmount)}</TableCell>
+                    <TableCell><Input type="number" value={item.sgstPercentage} onChange={e => handleItemChange(index, 'sgstPercentage', parseFloat(e.target.value) || 0)} className="w-20" /></TableCell>
                     <TableCell>{formatCurrency(item.sgstAmount)}</TableCell>
                     <TableCell>{formatCurrency(item.lineTotal)}</TableCell>
                     <TableCell>
@@ -425,3 +433,5 @@ export default function BillingPage() {
     </div>
   );
 }
+
+    
