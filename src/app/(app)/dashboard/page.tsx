@@ -30,7 +30,6 @@ const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3
 export default function DashboardPage() {
   const { currentShopId } = useAppStore();
   
-  const todayStart = startOfDay(new Date());
   const thirtyDaysAgo = startOfDay(subDays(new Date(), 30));
 
   const settings = useLiveQuery(() => db.settings.get('app'), []);

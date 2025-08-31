@@ -33,7 +33,6 @@ import { InvoicePreview } from "@/components/app/settings/invoice-preview"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { useTheme } from "next-themes"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ExportDataButton } from "@/components/app/export-data-button"
 import { ImportDataButton } from "@/components/app/import-data-button"
 
@@ -66,6 +65,7 @@ export default function SettingsPage() {
         currency: 'USD',
         lowStockThreshold: 10,
         expiryWarningDays: 30,
+        defaultDiscountPercentage: 0,
         invoiceLogo: '',
         companyName: '',
         companyAddress: '',
@@ -177,6 +177,20 @@ export default function SettingsPage() {
                             <Input type="number" placeholder="30" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
                         </FormControl>
                         <FormDescription>Days before expiry to show a warning.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="defaultDiscountPercentage"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Default Discount %</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="0" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
+                        </FormControl>
+                        <FormDescription>Default discount for items in a bill.</FormDescription>
                         <FormMessage />
                         </FormItem>
                     )}

@@ -1,8 +1,7 @@
 
-
 "use client";
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { useLiveQuery } from "dexie-react-hooks"
 import Papa from "papaparse"
@@ -78,7 +77,7 @@ export default function ProductsPage() {
   const { products, totalProducts } = useLiveQuery(async () => {
     if (!currentShopId) return { products: [], totalProducts: 0 };
     
-    const collection = db.products.where('shopId').equals(currentShopId);
+    const collection = db.products.where('shopId').equals(currentShopId).reverse();
 
     const filteredCollection = searchTerm 
       ? collection.filter(product => 
@@ -98,9 +97,9 @@ export default function ProductsPage() {
   }, [currentShopId, searchTerm, currentPage], { products: [], totalProducts: 0 });
 
   useEffect(() => {
-    if (!products) return;
+    if (!products || !settings) return;
     const now = new Date();
-    const expiryThreshold = subDays(now, -30); // 30 days from now
+    const expiryThreshold = subDays(now, -settings.expiryWarningDays); 
 
     products.forEach(p => {
         if(p.quantity <= (settings?.lowStockThreshold ?? 10)) {
@@ -117,7 +116,7 @@ export default function ProductsPage() {
         }
     })
 
-  }, [products, settings?.lowStockThreshold])
+  }, [products, settings])
 
   const totalPages = Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
 
@@ -298,7 +297,7 @@ export default function ProductsPage() {
                             <Badge variant="destructive">Low Stock</Badge>
                         )}
                         {product.expiryDate && isAfter(soonToExpireDate, new Date(product.expiryDate)) && (
-                             <Badge variant="warning" className="ml-2">Expires Soon</Badge>
+                             <Badge variant="destructive">Expires Soon</Badge>
                         )}
                          {product.quantity > lowStockThreshold && (!product.expiryDate || isAfter(new Date(product.expiryDate), soonToExpireDate)) && (
                              <Badge variant="secondary">In Stock</Badge>
