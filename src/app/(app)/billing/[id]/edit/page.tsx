@@ -161,7 +161,7 @@ export default function EditBillingPage() {
       name: product.name,
       hsnSac: product.hsnSac || '',
       price: product.price,
-      gstPercentage: product.gstPercentage ?? settings?.taxRate ?? 0,
+      gstPercentage: settings?.taxRate ?? 0,
     };
     updatedItems[index] = newItem;
     setItems(updatedItems);

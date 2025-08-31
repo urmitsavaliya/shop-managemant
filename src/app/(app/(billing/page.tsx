@@ -165,7 +165,7 @@ export default function BillingPage() {
       name: product.name,
       hsnSac: product.hsnSac || '',
       price: product.price,
-      gstPercentage: product.gstPercentage ?? settings?.taxRate ?? 0,
+      gstPercentage: settings?.taxRate ?? 0,
       discountPercentage: currentItem.discountPercentage // Keep existing discount or you could use a product default
     };
 
