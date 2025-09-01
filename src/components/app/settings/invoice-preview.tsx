@@ -46,7 +46,7 @@ export function InvoicePreview() {
 
   const mockBill = {
     displayId: "EST-2024-25/0001",
-    dateISO: new Date().toISOString(),
+    dateISO: "2024-08-15T10:30:00.000Z", // Static date to prevent hydration errors
     subtotal: 150.00,
     discount: 5.00,
     tax: 13.50,
