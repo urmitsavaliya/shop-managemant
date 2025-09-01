@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table"
 import { formatIndianCurrency, numberToWords } from "@/lib/utils"
 import Image from "next/image"
+import { format } from "date-fns"
 
 export function InvoicePreview() {
   const form = useFormContext<z.infer<typeof SettingsSchema>>()
@@ -98,7 +99,7 @@ export function InvoicePreview() {
                         </div>
                         <div className="p-2 w-2/5">
                              <p className="text-sm"><strong>Estimate No.:</strong> {mockBill.displayId}</p>
-                             <p className="text-sm"><strong>Date:</strong> {formatIndianCurrency(new Date(mockBill.dateISO).getTime())}</p>
+                             <p className="text-sm"><strong>Date:</strong> {format(new Date(mockBill.dateISO), 'dd-MM-yyyy, hh:mm a')}</p>
                              <p className="text-sm"><strong>Place of Supply:</strong> {mockBill.customerState || companyInfo.state}</p>
                         </div>
                     </div>
