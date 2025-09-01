@@ -15,6 +15,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableFooter,
 } from "@/components/ui/table"
 import { formatIndianCurrency, numberToWords } from "@/lib/utils"
 import Image from "next/image"
@@ -135,6 +136,7 @@ export function InvoicePreview() {
                                 </TableRow>
                             ))}
                         </TableBody>
+                        <TableFooter>
                          <TableRow className="border-t-2 border-black">
                             <TableCell colSpan={6} className="border-x-2 border-black p-1 font-bold text-right">Total</TableCell>
                             <TableCell className="border-r-2 border-black p-1 text-right font-bold">{formatIndianCurrency(mockBillItems.reduce((acc, i) => acc + i.taxableAmount, 0))}</TableCell>
@@ -142,6 +144,7 @@ export function InvoicePreview() {
                             <TableCell className="border-r-2 border-black p-1 text-right font-bold">{formatIndianCurrency(mockBillItems.reduce((acc, i) => acc + i.sgstAmount, 0))}</TableCell>
                             <TableCell className="border-x-2 border-black p-1 text-right font-bold">{formatIndianCurrency(grandTotal)}</TableCell>
                          </TableRow>
+                        </TableFooter>
                     </Table>
                 </section>
                 
