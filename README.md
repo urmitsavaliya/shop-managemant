@@ -5,13 +5,16 @@ This is a modern, offline-first Progressive Web App (PWA) for managing shops, pr
 ## Features
 
 - **Offline-First**: The application is designed to work completely offline. All data is stored locally in your browser's IndexedDB.
-- **Multi-Shop Management**: Add and manage multiple shop locations.
-- **Product & Inventory Tracking**: Keep track of your products, their prices, and stock levels. Get alerts for low-stock items.
-- **Effortless Billing**: A simple and fast POS interface to create bills.
-- **Insightful Reports**: Analyze your sales data with KPIs and charts.
+- **Comprehensive Inventory Management**: Track stock levels, set prices, and categorize products. The system supports barcode scanning for quick product lookup and management.
+- **Purchase & Sales Tracking**: Seamlessly manage your entire stock lifecycle. Record purchases to automatically update inventory, and watch as stock is decremented in real-time with every sale.
+- **Effortless GST Billing**: Generate professional, GST-compliant invoices and estimates with ease. The billing system is fast, intuitive, and supports barcode scanning to add items to a bill instantly.
+- **Supplier Management**: Keep a directory of your suppliers and link them to your purchase orders, creating a clear and organized procurement history.
+- **Expiry Date & Low-Stock Alerts**: For perishable goods, you can track expiry dates and receive timely notifications. The system also alerts you when any product falls below your defined low-stock threshold.
+- **Insightful Dashboard & Reports**: A powerful dashboard visualizes key metrics like total sales, GST collected, and category-wise performance with attractive charts. You can also generate detailed sales and inventory reports.
 - **Data Backup & Restore**: Export all your app data to a JSON file for backup and restore it when needed.
 - **PWA**: Install the application on your mobile or desktop device for a native-like experience.
 - **Dark Mode**: Switch between light and dark themes.
+
 
 ## Getting Started
 

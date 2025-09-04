@@ -13,7 +13,7 @@ const fontSans = FontSans({
 })
 
 const APP_NAME = "Shop Manager";
-const APP_DESCRIPTION = "A modern PWA for managing your shops, products, and billing.";
+const APP_DESCRIPTION = "A modern, offline-first PWA for managing shops, products, and billing, with inventory, purchase, and supplier management.";
 
 export const metadata: Metadata = {
   title: APP_NAME,
